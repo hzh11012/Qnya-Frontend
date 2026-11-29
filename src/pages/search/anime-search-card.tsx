@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { typeLabel, monthLabel } from '@/lib/labels';
+import { isAdultType } from '@/lib/anime';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import CoverImage from '@/components/custom/cover-image';
@@ -164,6 +165,7 @@ const AnimeSearchCard: React.FC<AnimeSearchCardProps> = memo(
         >
           <CoverImage
             src={image}
+            adult={isAdultType({ type })}
             className='absolute inset-0'
           />
           <div

@@ -15,6 +15,8 @@ export interface Settings {
   fontFamily: string;
   /** 老板键：快速伪装页面并暂停视频，热键固定为 Ctrl+Q */
   bossKey: boolean;
+  /** 隐私模式：里番封面模糊处理（默认开，公共场合不尴尬） */
+  blurAdultCover: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -22,7 +24,8 @@ const DEFAULTS: Settings = {
   playbackRate: 1,
   playTheme: 'dark',
   fontFamily: '',
-  bossKey: true
+  bossKey: true,
+  blurAdultCover: true
 };
 
 /** 字体选项：内置思源黑体（@fontsource），苹方/雅黑依赖系统字体 */

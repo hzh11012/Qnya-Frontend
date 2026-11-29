@@ -5,6 +5,7 @@ import CoverImage from '@/components/custom/cover-image';
 import type { WatchRoomListItem } from '@/apis/watch-room';
 import { cn } from '@/lib/utils';
 import { formatSince } from './format';
+import { isAdultType } from '@/lib/anime';
 
 interface RoomCardProps {
   room: WatchRoomListItem;
@@ -44,6 +45,7 @@ const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
           {video ? (
             <CoverImage
               src={video.animeCover}
+              adult={isAdultType(video)}
               className='absolute inset-0'
             />
           ) : (

@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { getStatusText, formatScore } from '@/lib/anime';
+import { getStatusText, formatScore, isAdultType } from '@/lib/anime';
 import CoverImage from '@/components/custom/cover-image';
 import type { PlayAnimeItem } from '@/apis/play';
 import { Heart, PlayCircle } from 'lucide-react';
@@ -25,6 +25,7 @@ const AnimeSideCard: React.FC<AnimeSideCardProps> = ({
       <CoverImage
         className='aspect-video w-35 flex-none rounded-sm object-cover'
         src={item.banner}
+        adult={isAdultType(item)}
       />
       <div className='flex min-w-0 flex-1 flex-col justify-between'>
         <div

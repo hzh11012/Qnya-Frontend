@@ -41,14 +41,18 @@ const SettingRow: React.FC<{
 
 const Settings: React.FC = () => {
   useDocumentTitle('设置');
-  const { autoNext, playTheme, fontFamily, bossKey } = useSettings();
+  const { autoNext, playTheme, fontFamily, bossKey, blurAdultCover } =
+    useSettings();
   const { theme, setTheme } = useTheme();
-  const { name, avatar } = useAuthStore(
+  const { name, avatar, role } = useAuthStore(
     useShallow(state => ({
       name: state.user?.name ?? '',
-      avatar: state.user?.avatar ?? ''
+      avatar: state.user?.avatar ?? '',
+      role: state.user?.role
     }))
   );
+  // 隐私设置只对有里番权限的人有意义（普通账号看不到里番）
+  const canSeeAdult = role === 'admin' || role === 'premium';
   const { mutate: logout, isPending: logoutLoading } = useLogout();
 
   return (
@@ -189,6 +193,31 @@ const Settings: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 隐私设置：仅高级会员/管理员可见 */}
+      {canSeeAdult && (
+        <section className='pt-2'>
+          <h2 className='pt-6 text-sm font-bold text-foreground'>隐私设置</h2>
+          <div className='mt-1'>
+            <SettingRow
+              title='隐私模式'
+              hint='（封面模糊显示，适合在公共场合浏览）'
+            >
+              <label className='flex w-fit cursor-pointer items-center gap-2 text-sm select-none'>
+                <Checkbox
+                  checked={blurAdultCover}
+                  onCheckedChange={checked =>
+                    updateSettings({ blurAdultCover: checked === true })
+                  }
+                />
+                <span className='font-medium text-foreground/80'>
+                  开启隐私模式
+                </span>
+              </label>
+            </SettingRow>
+          </div>
+        </section>
+      )}
 
       {/* 关于 Qnya */}
       <section className='mt-2 border-t border-border pt-2 dark:border-border/60'>

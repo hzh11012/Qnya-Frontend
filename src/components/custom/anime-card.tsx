@@ -49,6 +49,8 @@ interface AnimeCardProps extends AnimeCardSkeletonProps {
   tip?: string;
   /** 标题右侧操作区（如删除按钮） */
   action?: React.ReactNode;
+  /** 里番封面：隐私模式下模糊处理 */
+  adult?: boolean;
   onClick?: () => void;
 }
 
@@ -60,6 +62,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
   time,
   tip,
   action,
+  adult,
   className,
   onClick
 }) => {
@@ -88,6 +91,7 @@ const AnimeCard: React.FC<AnimeCardProps> = ({
         {/* 封面加载/失败兜底逻辑与 CoverImage 统一 */}
         <CoverImage
           src={image}
+          adult={adult}
           className='absolute inset-0'
         />
         {time && (

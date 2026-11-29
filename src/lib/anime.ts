@@ -29,4 +29,15 @@ const formatScore = (avgScore: number, fixed?: boolean) =>
     ? `${fixed ? (avgScore * 2).toFixed(1) : avgScore * 2}分`
     : '暂无评分';
 
-export { getStatusText, getPlayText, getPlayStatusText, formatScore };
+/** 是否里番：兼容首页/列表的 type 与放映室的 animeType；接口没带时按非里番处理 */
+const isAdultType = (
+  item?: { type?: string | null; animeType?: string | null } | null
+) => (item?.type ?? item?.animeType) === 'adult';
+
+export {
+  getStatusText,
+  getPlayText,
+  getPlayStatusText,
+  formatScore,
+  isAdultType
+};

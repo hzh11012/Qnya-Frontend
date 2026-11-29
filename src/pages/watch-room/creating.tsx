@@ -13,6 +13,7 @@ import {
   type RoomStateAck
 } from '@/apis/watch-room-socket';
 import { useDocumentTitle } from '@/hooks/use-document-title';
+import { isAdultType } from '@/lib/anime';
 
 /** 建房页点卡后带过来的载荷。不落 URL：刷新或直访拿不到就退回选片页 */
 export interface WatchRoomCreatingState {
@@ -21,6 +22,8 @@ export interface WatchRoomCreatingState {
   animeName: string;
   episode: number;
   cover: string;
+  /** 番剧类型：里番封面在隐私模式下打码 */
+  type?: string;
 }
 
 /**
@@ -124,6 +127,7 @@ const WatchRoomCreating: React.FC = () => {
           >
             <CoverImage
               src={payload.cover}
+              adult={isAdultType(payload)}
               className='size-full scale-125 opacity-20 blur-3xl saturate-150'
             />
             <div className='absolute inset-0 bg-linear-to-b from-background/60 via-background/85 to-background' />
@@ -135,6 +139,7 @@ const WatchRoomCreating: React.FC = () => {
           {payload && (
             <CoverImage
               src={payload.cover}
+              adult={isAdultType(payload)}
               className='aspect-3/4 w-40 shrink-0 animate-fade-up rounded-md shadow-2xl ring-1 ring-border sm:w-48 md:w-56 lg:w-60'
             />
           )}

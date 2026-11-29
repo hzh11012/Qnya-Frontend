@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clapperboard, Heart, PlayCircle, Star } from 'lucide-react';
 import CoverImage from '@/components/custom/cover-image';
-import { formatScore, getPlayStatusText } from '@/lib/anime';
+import { formatScore, getPlayStatusText, isAdultType } from '@/lib/anime';
 import { typeLabel } from '@/lib/labels';
 
 /** 侧栏展示所需的剧集信息（优先取播放详情，其次取房间快照） */
@@ -47,6 +47,7 @@ const NowPlaying: React.FC<NowPlayingProps> = ({ info }) => {
         {info ? (
           <CoverImage
             src={info.cover}
+            adult={isAdultType(info)}
             // 比例与站内其他封面一致（3:4），高度受侧栏这一行限制
             className='h-36 aspect-3/4 flex-none rounded-sm'
           />

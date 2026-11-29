@@ -12,7 +12,7 @@ import { getGuessList } from '@/apis/anime';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { ANIME_GRID, ANIME_GRID_HORIZONTAL } from '@/lib/layout';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
-import { getStatusText } from '@/lib/anime';
+import { getStatusText, isAdultType } from '@/lib/anime';
 import { formatProgress } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import HomeHero from '@/pages/home/home-hero';
@@ -138,6 +138,7 @@ const GuessSection: React.FC = () => {
             key={item.id}
             title={item.name}
             image={item.cover ?? ''}
+            adult={isAdultType(item)}
             remark={item.remark}
             tip={getStatusText(item)}
             onClick={() => item.videoId && navigate(`/anime/${item.videoId}`)}
@@ -266,6 +267,7 @@ const Index = () => {
                 className={getResponsiveClasses(index, 'horizontal')}
                 title={item.name}
                 image={item.banner ?? ''}
+                adult={isAdultType(item)}
                 tip={getStatusText(item)}
                 remark={
                   item.episode != null
@@ -294,6 +296,7 @@ const Index = () => {
                 className={getResponsiveClasses(index, 'vertical')}
                 title={item.name}
                 image={item.cover ?? ''}
+                adult={isAdultType(item)}
                 remark={item.remark ?? ''}
                 tip={getStatusText(item)}
                 onClick={() => handleAnimeClick(item.videoId)}

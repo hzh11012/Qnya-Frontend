@@ -9,7 +9,7 @@ import { getClientList, type ClientAnimeItem } from '@/apis/anime';
 import { searchAnime, type SearchAnimeItem } from '@/apis/search';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
-import { formatScore } from '@/lib/anime';
+import { formatScore, isAdultType } from '@/lib/anime';
 import { typeLabel } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 
@@ -195,6 +195,7 @@ const AnimePicker: React.FC<AnimePickerProps> = ({
                 >
                   <CoverImage
                     src={anime.cover}
+                    adult={isAdultType(anime)}
                     className='aspect-3/4 w-24 flex-none rounded-sm'
                   />
                   <div className='flex min-w-0 flex-1 flex-col'>

@@ -94,8 +94,11 @@ const APPLY_SETTLE_MS = 120;
 /** 周期校准间隔（ms）：服务端只在房主操作时广播，成员靠这里把漂移拉回来 */
 const CALIBRATE_INTERVAL_MS = 12_000;
 
-/** 断线宽限期（ms）：与服务端 DISCONNECT_GRACE_MS 对齐，超时未重连才退出房间 */
+/** 断线宽限期（ms）：与服务端同角色的宽限对齐，超时未重连才退出房间 */
 const RECONNECT_GRACE_MS = 30_000;
+
+/** 房主断线宽限（ms）：房主超时等于解散房间，服务端给 3 分钟，本地同步 */
+const OWNER_RECONNECT_GRACE_MS = 180_000;
 
 /** 外推上限（秒）：系统休眠等导致单调时钟跳变时兜底，避免一次巨大跳转 */
 const MAX_EXTRAPOLATE_SECONDS = 120;
@@ -165,6 +168,8 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
   const lastRevisionRef = useRef(-1);
   const leavingRef = useRef(false);
   const joinedRef = useRef(false);
+  /** 是否房主（socket 回调里拿不到最新 state，单独记一份：断线宽限按角色取） */
+  const isOwnerRef = useRef(false);
   /** 当前已渲染的集（与播放器源同步），起播兜底时用它判断快照是否已过期 */
   const videoIdRef = useRef<string | null>(null);
   /** 自动连播的 ended 去重窗口（少数浏览器会重复触发，避免连跳两集） */
@@ -459,6 +464,7 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
         return;
       }
       joinedRef.current = true;
+      isOwnerRef.current = s.me.role === 'owner';
       applyRoomState(s);
       // 重连后直接把进度拉回权威位置（断网期间本地还在播，不校正就对不上了）
       acceptPlayback(s.playback);
@@ -528,14 +534,17 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
     const onDisconnect = (reason: string) => {
       // 客户端主动断开（被顶替后 closeWatchRoomSocket、切换房间）不进入重连流程
       if (leavingRef.current || reason === 'io client disconnect') return;
-      // 服务端给了 30s 宽限期保留席位，本地同样等这么久：
-      // 网络闪断/切后台回来能原地恢复，超时才认为确实离开了房间
+      // 服务端按角色给宽限：房主超时 = 解散房间，给 3 分钟；成员 30s。
+      // 本地同样等这么久，网络闪断/切后台回来能原地恢复，超时才认为离开了
       setReconnecting(true);
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = setTimeout(() => {
-        reconnectTimerRef.current = null;
-        if (!leavingRef.current) exitToLobby('连接已断开，你已离开房间');
-      }, RECONNECT_GRACE_MS);
+      reconnectTimerRef.current = setTimeout(
+        () => {
+          reconnectTimerRef.current = null;
+          if (!leavingRef.current) exitToLobby('连接已断开，你已离开房间');
+        },
+        isOwnerRef.current ? OWNER_RECONNECT_GRACE_MS : RECONNECT_GRACE_MS
+      );
     };
     const onConnect = () => {
       if (reconnectTimerRef.current) {
@@ -1066,7 +1075,9 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
       ? {
           cover: state.currentVideo.animeCover,
           animeName: state.currentVideo.animeName,
-          episode: state.currentVideo.episode
+          episode: state.currentVideo.episode,
+          // 房间快照也带类型：没拉详情时同样能给里番封面打码
+          type: (state.currentVideo as { animeType?: string }).animeType
         }
       : null;
 

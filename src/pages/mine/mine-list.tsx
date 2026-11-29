@@ -22,7 +22,7 @@ import {
   type MineHistoryItem
 } from '@/apis/mine';
 import { formatProgress, formatDate } from '@/lib/format';
-import { getStatusText } from '@/lib/anime';
+import { getStatusText, isAdultType } from '@/lib/anime';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 
@@ -124,6 +124,7 @@ const CollectionCard: React.FC<{ item: MineCollectionItem }> = ({ item }) => {
       type='vertical'
       title={item.name}
       image={item.cover}
+      adult={isAdultType(item)}
       remark={item.remark || undefined}
       tip={getStatusText(item)}
       onClick={() => item.videoId && navigate(`/anime/${item.videoId}`)}
@@ -315,6 +316,7 @@ const HistoryCard: React.FC<{ item: MineHistoryItem }> = ({ item }) => {
       type='horizontal'
       title={item.name}
       image={item.banner}
+      adult={isAdultType(item)}
       remark={
         item.episode != null
           ? `第${item.episode}话 ${item.videoTitle ?? ''}`.trim()

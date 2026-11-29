@@ -8,7 +8,7 @@ import {
   CarouselItem,
   type CarouselApi
 } from '@/components/ui/carousel';
-import { getStatusText } from '@/lib/anime';
+import { getStatusText, isAdultType } from '@/lib/anime';
 import { cn } from '@/lib/utils';
 import type { HomeBannerItem, HomePickItem } from '@/apis/home';
 
@@ -42,6 +42,7 @@ const BannerSlide: React.FC<{
     >
       <CoverImage
         src={item.banner}
+        adult={isAdultType(item)}
         className='absolute inset-0'
         // 当前帧停稳后缓慢推近（Ken Burns），切帧自动复位
         imageClassName={active && settled ? 'animate-ken-burns' : undefined}
@@ -246,6 +247,7 @@ const PickRow: React.FC<{ item: HomePickItem; index: number }> = ({
       </span>
       <CoverImage
         src={item.cover}
+        adult={isAdultType(item)}
         className='h-14 w-10 flex-none rounded-sm'
       />
       <div className='min-w-0 flex-1'>

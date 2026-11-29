@@ -14,7 +14,7 @@ import { getWatchRoomSocket } from '@/apis/watch-room-socket';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll';
 import { useDocumentTitle } from '@/hooks/use-document-title';
-import { getStatusText } from '@/lib/anime';
+import { getStatusText, isAdultType } from '@/lib/anime';
 import { cn } from '@/lib/utils';
 import { ANIME_GRID } from '@/lib/layout';
 import type { WatchRoomCreatingState } from './creating';
@@ -71,6 +71,7 @@ const PickCard: React.FC<PickCardProps> = ({ anime, onPick }) => {
       >
         <CoverImage
           src={anime.cover}
+          adult={isAdultType(anime)}
           className='absolute inset-0'
         />
         <div className='absolute inset-x-0 -bottom-0.5 h-10 bg-card-cover' />
@@ -183,7 +184,8 @@ const WatchRoomCreate: React.FC = () => {
       videoId: video.id,
       animeName: anime.name,
       episode: video.episode,
-      cover: anime.cover
+      cover: anime.cover,
+      type: anime.type
     };
     navigate('/watch-room/creating', { state });
   };
