@@ -2783,12 +2783,903 @@ export interface paths {
                     animeId: string;
                     animeName: string;
                     animeCover: string;
+                    /** @enum {string} */
+                    animeType:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   } | null;
                   /** Format: date-time */
                   createdAt: string;
                 }[];
                 total: number;
               };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/watch-room/{roomId}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          roomId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  userId: string;
+                  nickname: string;
+                  avatar: string | null;
+                  /** @enum {string} */
+                  role: 'owner' | 'member';
+                  /** Format: date-time */
+                  joinedAt: string;
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/watch-room/{roomId}/bans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          roomId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  userId: string;
+                  nickname: string;
+                  avatar: string | null;
+                  /** Format: date-time */
+                  bannedAt: string;
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/watch-room/{roomId}/bans/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          roomId: string;
+          userId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                /** Format: uuid */
+                roomId: string;
+                /** Format: uuid */
+                userId: string;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/watch-room/{roomId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+          pageSize?: number;
+          type?: 'chat' | 'system';
+        };
+        header?: never;
+        path: {
+          roomId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  messageId: string;
+                  /** Format: uuid */
+                  roomId: string;
+                  /** @enum {string} */
+                  type: 'chat' | 'system';
+                  content: string;
+                  /** Format: date-time */
+                  createdAt: string;
+                  user?: {
+                    /** Format: uuid */
+                    userId: string;
+                    nickname: string;
+                    avatar: string | null;
+                  };
+                  system?: {
+                    /** @enum {string} */
+                    eventType:
+                      | 'member_joined'
+                      | 'member_left'
+                      | 'member_kicked'
+                      | 'room_updated'
+                      | 'video_changed';
+                    operator?: {
+                      /** Format: uuid */
+                      userId: string;
+                      nickname: string;
+                      avatar: string | null;
+                    };
+                    target?: {
+                      /** Format: uuid */
+                      userId: string;
+                      nickname: string;
+                      avatar: string | null;
+                    };
+                  };
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
+            };
+          };
+        };
+        /** @description Default Response */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              code: number;
+              message: string;
+              /** @enum {string} */
+              errorCode?:
+                | 'ROOM_NOT_FOUND'
+                | 'ROOM_FULL'
+                | 'ROOM_PRIVATE'
+                | 'ROOM_PASSWORD_INVALID'
+                | 'ROOM_BANNED'
+                | 'ROOM_PERMISSION_DENIED'
+                | 'ROOM_MEMBER_NOT_FOUND'
+                | 'VIDEO_NOT_FOUND'
+                | 'VIDEO_UNAVAILABLE'
+                | 'SESSION_INVALID'
+                | 'RATE_LIMITED'
+                | 'INVALID_PARAMS'
+                | 'INTERNAL_ERROR';
             };
           };
         };
@@ -3061,6 +3952,9 @@ export interface paths {
                   animeId: string;
                   animeName: string;
                   animeCover: string;
+                  /** @enum {string} */
+                  animeType:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                 } | null;
                 /** Format: date-time */
                 createdAt: string;
@@ -3558,7 +4452,8 @@ export interface paths {
                   cover: string;
                   banner: string;
                   status: string;
-                  type: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   director: string;
                   cv: string;
                   year: number;
@@ -3635,7 +4530,8 @@ export interface paths {
                   cover: string;
                   banner: string;
                   status: string;
-                  type: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   director: string;
                   cv: string;
                   year: number;
@@ -3793,6 +4689,8 @@ export interface paths {
                 banners: {
                   /** Format: uuid */
                   animeId: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   /** Format: uuid */
                   videoId: string | null;
                   name: string;
@@ -3806,6 +4704,8 @@ export interface paths {
                 picks: {
                   /** Format: uuid */
                   animeId: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   /** Format: uuid */
                   videoId: string | null;
                   name: string;
@@ -3820,6 +4720,8 @@ export interface paths {
                 collections: {
                   /** Format: uuid */
                   animeId: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   /** Format: uuid */
                   videoId: string | null;
                   name: string;
@@ -3839,6 +4741,9 @@ export interface paths {
                   items: {
                     /** Format: uuid */
                     animeId: string;
+                    /** @enum {string} */
+                    type:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                     /** Format: uuid */
                     videoId: string | null;
                     name: string;
@@ -3942,6 +4847,8 @@ export interface paths {
                 items: {
                   /** Format: uuid */
                   animeId: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   name: string;
                   cover: string;
                   remark: string;
@@ -4003,6 +4910,8 @@ export interface paths {
                 items: {
                   /** Format: uuid */
                   animeId: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   name: string;
                   banner: string;
                   /** Format: uuid */
@@ -4174,6 +5083,8 @@ export interface paths {
                   /** Format: uuid */
                   id: string;
                   name: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   season: number;
                   seasonName: string | null;
                   cover: string;
@@ -4192,6 +5103,8 @@ export interface paths {
                   /** Format: uuid */
                   id: string;
                   name: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   season: number;
                   seasonName: string | null;
                   cover: string;
@@ -4575,7 +5488,8 @@ export interface paths {
                   cover: string;
                   banner: string;
                   status: string;
-                  type: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   director: string;
                   cv: string;
                   year: number;
@@ -4790,6 +5704,9 @@ export interface paths {
                     animeId: string;
                     animeName: string;
                     animeCover: string;
+                    /** @enum {string} */
+                    animeType:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   } | null;
                   /** Format: date-time */
                   createdAt: string;
@@ -4869,6 +5786,9 @@ export interface paths {
                   animeId: string;
                   animeName: string;
                   animeCover: string;
+                  /** @enum {string} */
+                  animeType:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                 } | null;
                 /** Format: date-time */
                 createdAt: string;
@@ -4962,6 +5882,9 @@ export interface paths {
                   animeId: string;
                   animeName: string;
                   animeCover: string;
+                  /** @enum {string} */
+                  animeType:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                 } | null;
                 /** Format: date-time */
                 createdAt: string;

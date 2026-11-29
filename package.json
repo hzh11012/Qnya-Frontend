@@ -27,7 +27,7 @@
     "analyze": "ANALYZE=true vite build",
     "preview": "vite preview",
     "prepare": "node .husky/install.mjs",
-    "gen:api": "openapi-typescript ../Qnya/openapi.json -o src/apis/api-types.gen.ts",
+    "gen:api": "openapi-typescript ../Qnya/openapi.json -o src/apis/api-types.gen.ts && prettier --write src/apis/api-types.gen.ts",
     "svgo": "svgo -f src/assets"
   },
   "dependencies": {
