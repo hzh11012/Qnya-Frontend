@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronRightIcon, DownloadIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MineCard from './mine-card';
 import ProfileEditDialog from './profile-edit-dialog';
@@ -13,6 +15,7 @@ const Mine: React.FC = () => {
   const [historyInput, setHistoryInput] = useState('');
   const [historyKeyword, setHistoryKeyword] = useState('');
   const role = useAuthStore(state => state.user?.role);
+  const navigate = useNavigate();
   // 游客角色不可用追番/历史（后端同样限制），仅展示个人资料
   const canViewRecords =
     role === 'user' || role === 'premium' || role === 'admin';
@@ -26,6 +29,16 @@ const Mine: React.FC = () => {
   return (
     <div className='relative my-4 flex h-full flex-col gap-4 md:my-8 md:gap-8'>
       <MineCard onEdit={() => setEditOpen(true)} />
+      {/* 移动端 App 下载入口：桌面端侧栏 footer 已有 DownloadEntry，这里只补手机端 */}
+      <button
+        type='button'
+        onClick={() => navigate('/download')}
+        className='flex shrink-0 items-center gap-3 rounded-sm bg-card px-4 py-3 text-left text-sm transition-colors hover:text-primary md:hidden'
+      >
+        <DownloadIcon className='size-5 text-muted-foreground' />
+        <span className='flex-1'>下载移动客户端</span>
+        <ChevronRightIcon className='size-4 text-muted-foreground' />
+      </button>
       {canViewRecords && (
         <Tabs
           value={tab}
