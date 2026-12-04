@@ -5,6 +5,7 @@ import { HeaderInset, HeaderProvider } from '@/components/ui/header';
 import AppHeader from '@/components/custom/header/app-header';
 import AppFooter from '@/components/custom/sidebar/app-footer';
 import FloatingActions from '@/components/custom/floating-actions';
+import OpenInApp from '@/components/custom/open-in-app';
 
 const Layout = () => {
   const location = useLocation();
@@ -29,6 +30,8 @@ const Layout = () => {
           </HeaderInset>
           <AppFooter />
           <FloatingActions />
+          {/* 移动端「App 内打开」常驻胶囊：fixed 定在 tab 栏上方，不随内容滚动 */}
+          <OpenInApp />
           {/* 路由切换重置窗口滚动条；前进/后退时按位置恢复（数据路由专用） */}
           <ScrollRestoration />
         </HeaderProvider>
