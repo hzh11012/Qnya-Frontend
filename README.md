@@ -33,7 +33,7 @@ Qnya 番剧平台 Web 客户端，面向访客与会员的番剧浏览、搜索�
 
 ## 交互细节
 
-- **移动端**：侧栏收起为底部 tab（首页/专题/放映/热门/我的，与侧栏共用 `links` 配置），搜索走顶栏输入框；右下角悬浮「回到顶部」，移动端另有主题切换按钮（桌面端在侧栏），Android 浏览器底部还有「App 内打开」常驻胶囊。
+- **移动端**：侧栏收起为底部 tab（首页/专题/放映/热门/我的，与侧栏共用 `links` 配置），搜索走顶栏输入框；右下角悬浮「回到顶部」，移动端另有主题切换按钮（桌面端在侧栏）。
 - **老板键**：`Ctrl+Q` 一键把整页伪装成在线文档并暂停视频，再按恢复；设置里可关闭。
 - **隐私模式**：开启后成人类型封面模糊显示，适合公共场合浏览，默认开启。
 - **播放器**：倍速存本地，换集、重进播放页仍生效；清晰度在同一播放页内跨集保持；支持键盘快捷键；放映室成员端锁定 1x 并跟随房主。
@@ -89,7 +89,7 @@ src/
 │   ├── custom/      # 业务组件（auth 守卫、anime-card、player、play-shell、sidebar、header、open-in-app）
 │   └── ui/          # shadcn/ui 基础组件
 ├── hooks/           # usePagedList / useInfiniteScroll、认证初始化、退出登录等
-├── lib/             # 请求封装、设置、分享、深链、封面与格式化工具
+├── lib/             # 请求封装、设置、分享、封面与格式化工具
 ├── pages/           # 页面（home/bangumi/hot/search/topic/anime/watch-room/mine/settings/download/login）
 ├── store/           # Zustand（auth、搜索历史）
 ├── style/           # Tailwind v4 主题变量与全局样式
@@ -122,16 +122,10 @@ pnpm lint
 
 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/) 规范，提交时自动执行 lint-staged。
 
-### 移动端「App 内打开」
+### 与 App 的关系
 
-Android 手机上网页底部会出现一枚常驻胶囊，点了用 `intent://` 拉起 App，没装则落到下载页。
-它依赖两样东西，都在本仓库内：
-
-- `src/lib/app-link.ts` 的 `APP_PACKAGE`：与 Qnya-Mobile 的 `applicationId` 保持一致；
-- `public/.well-known/assetlinks.json`：App Links 校验文件，含包名与签名指纹。
-
-改包名或换签名时两处一起改。校验文件的写法与证书指纹的取法见
-[Qnya-Mobile](https://github.com/hzh11012/Qnya-Mobile) 的 README「App Links 校验文件」一节。
+网页端不做「用 App 打开」的拉起入口：App 由应用商店 / 官网下载页分发，网页只提供下载页链接。
+安装包与深链的说明见 [Qnya-Mobile](https://github.com/hzh11012/Qnya-Mobile)。
 
 ## 发布
 
