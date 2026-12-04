@@ -86,7 +86,7 @@ pnpm gen:api   # ../Qnya/openapi.json → src/apis/api-types.gen.ts
 src/
 ├── apis/            # 接口定义（类型源自 openapi.json 生成文件）
 ├── components/
-│   ├── custom/      # 业务组件（auth 守卫、anime-card、player、play-shell、sidebar、header、open-in-app）
+│   ├── custom/      # 业务组件（auth 守卫、anime-card、player、play-shell、sidebar、header）
 │   └── ui/          # shadcn/ui 基础组件
 ├── hooks/           # usePagedList / useInfiniteScroll、认证初始化、退出登录等
 ├── lib/             # 请求封装、设置、分享、封面与格式化工具
@@ -124,8 +124,9 @@ pnpm lint
 
 ### 与 App 的关系
 
-网页端不做「用 App 打开」的拉起入口：App 由应用商店 / 官网下载页分发，网页只提供下载页链接。
-安装包与深链的说明见 [Qnya-Mobile](https://github.com/hzh11012/Qnya-Mobile)。
+网页端不做「用 App 打开」的拉起入口，也不做 App Links 校验：App 走官网下载页
+（`/download`，APK 直链 + 二维码，未上架应用商店），分享链接一律在浏览器打开网页。
+安装包构建与签名说明见 [Qnya-Mobile](https://github.com/hzh11012/Qnya-Mobile)。
 
 ## 发布
 
