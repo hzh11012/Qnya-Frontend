@@ -231,7 +231,7 @@ const DownloadPage: React.FC = () => {
         >
           <Logo
             type='favicon'
-            className='size-10'
+            className='size-13'
           />
         </Link>
         <div className='flex items-center gap-3'>
@@ -248,7 +248,7 @@ const DownloadPage: React.FC = () => {
               className={cn(
                 '@container relative flex min-h-80 flex-col overflow-hidden rounded-2xl border-2 border-dashed border-foreground/60 bg-card shadow-[0_24px_50px_-20px_rgba(0,0,0,0.3)]',
                 // 暂停：冻结画面里所有动画（弹幕、云、闪光）
-                !playing && '[&_*]:![animation-play-state:paused]'
+                !playing && '**:paused!'
               )}
             >
               {/* 取景框四角：这是块真的在放送的屏幕 */}
@@ -421,7 +421,7 @@ const DownloadPage: React.FC = () => {
                     {playing ? <Pause size={16} /> : <Play size={16} />}
                   </button>
                   <div className='h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/10'>
-                    <div className='h-full w-[72%] rounded-full bg-primary bg-[image:repeating-linear-gradient(45deg,transparent_0_6px,rgba(255,255,255,0.25)_6px_12px)]' />
+                    <div className='h-full w-[72%] rounded-full bg-primary bg-[repeating-linear-gradient(45deg,transparent_0_6px,rgba(255,255,255,0.25)_6px_12px)]' />
                   </div>
                   <span className='hidden shrink-0 font-display text-[11px] tracking-[0.18em] text-muted-foreground select-none sm:inline'>
                     23:33 / 24:00

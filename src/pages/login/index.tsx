@@ -63,8 +63,8 @@ const Login: React.FC = () => {
       <div className='relative my-auto flex w-[calc(100%-2rem)] max-w-87.5 flex-col pb-18'>
         <div className='animate-fade-up'>
           <Logo
-            type='logo'
-            className='animate-float w-auto h-24 -ml-6.5'
+            type='login'
+            className='animate-float block w-auto h-40 mx-auto'
           />
         </div>
         <div className='animate-fade-up mt-6 flex items-center gap-3 [animation-delay:90ms]'>
