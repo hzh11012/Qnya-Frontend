@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { IconAction } from '@/components/custom/icon-button';
 import type { PlayDetail } from '@/apis/play';
@@ -42,8 +42,14 @@ const AnimeEpisode: React.FC<AnimeEpisodeProps> = ({
 
   const [sort, setSort] = useState<'asc' | 'desc'>('asc');
 
-  const list = [...videos].sort((a, b) =>
-    sort === 'asc' ? a.episode - b.episode : b.episode - a.episode
+  // 排序结果随 videos/排序方向缓存：播放页每次心跳/状态变化都会重渲，
+  // 不该反复复制并排序整份选集
+  const list = useMemo(
+    () =>
+      [...videos].sort((a, b) =>
+        sort === 'asc' ? a.episode - b.episode : b.episode - a.episode
+      ),
+    [videos, sort]
   );
 
   // 滚动到当前集数

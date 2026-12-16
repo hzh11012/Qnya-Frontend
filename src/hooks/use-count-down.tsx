@@ -10,7 +10,7 @@ const useCountDown = (initCount: number = 60) => {
     setCount(initCount);
     setIsDisable(true);
     timeId.current = window.setInterval(() => {
-      setCount(c => c - 1);
+      setCount(c => (c > 0 ? c - 1 : 0));
     }, 1000);
   }, [initCount]);
 

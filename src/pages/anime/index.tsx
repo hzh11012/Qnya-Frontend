@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   useParams,
   useNavigate,
@@ -23,6 +29,7 @@ import {
   type DanmakuItem,
   type PlayDetail
 } from '@/apis/play';
+import { toast } from 'sonner';
 import { createFeedback } from '@/apis/feedback';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import FeedbackDialog, {
@@ -36,7 +43,7 @@ import PlayShell, {
   PLAY_SIDEBAR_HEADER_CLASS
 } from '@/components/custom/play-shell';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSettings } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import { usePlayTheme } from '@/hooks/use-play-theme';
 import AnimeDescription from '@/pages/anime/anime-description';
 import AnimeEpisode from '@/pages/anime/anime-episode';
@@ -215,11 +222,30 @@ const Anime: React.FC = () => {
   });
 
   /** 保存进度（静默失败），videoId 与 time 必须来自同一集；定时心跳用，不动缓存 */
-  const persistProgress = (time?: number) => {
-    const vid = playingVideoRef.current;
-    const t = time ?? playerRef.current?.getTime() ?? 0;
-    if (vid && t > 1) saveHistory(vid, t).catch(() => {});
-  };
+  const persistProgress = useCallback(
+    (time?: number) => {
+      const vid = playingVideoRef.current;
+      const t = time ?? playerRef.current?.getTime() ?? 0;
+      if (vid && t > 1) {
+        saveHistory(vid, t)
+          .then(result => {
+            // 观看掉落：40 分钟判一次、8% 命中，命中才提示
+            if (result?.drop) {
+              toast.success('看番掉落了一个卡包', {
+                description: `「${result.drop.def.title}」已放进你的卡包`,
+                action: {
+                  label: '去开包',
+                  onClick: () => navigate('/cards')
+                }
+              });
+              void queryClient.invalidateQueries({ queryKey: ['cards'] });
+            }
+          })
+          .catch(() => {});
+      }
+    },
+    [navigate, queryClient]
+  );
 
   /** 卸载补存：落库后失效依赖进度的缓存，消除「返回列表页时 GET 先于 POST 入库」
    * 的竞态（已挂载的页面立即重取，未挂载的标记 stale，挂载时拉到新数据） */
@@ -240,25 +266,32 @@ const Anime: React.FC = () => {
   // （keepPreviousData 期间路由 videoId 已变但播放的还是上一集）
   const playingVideoRef = useRef<string | null>(null);
   useEffect(() => {
+    // 镜像当前集：播放器实际内容与路由参数可能短暂不同步（keepPreviousData），
+    // 这个 ref 就是心跳归属的唯一依据，必须每帧跟随 detail 更新
+    // eslint-disable-next-line react-hooks/immutability
     playingVideoRef.current = detail?.video.id ?? null;
   }, [detail]);
 
   // 自动连播：开关读本地设置（默认开）；下一集 = 选集列表中 episode 大于当前集的最小者，
   // 复用 handleSelectVideo 切集（保存本集进度 + 下一集从头播），最后一集停在原地；
   // 1s 时间窗防抖（避免极少数浏览器 ended 重复触发导致重复切集，不阻翌重播再看完）
-  const { autoNext } = useSettings();
+  const autoNext = useSetting('autoNext');
   // 播放页主题独立于平台主题（如 B 站的播放窗口颜色模式），见 usePlayTheme
   usePlayTheme();
   const lastEndedAtRef = useRef(0);
 
-  /** 选集列表中当前集的下一集（episode 升序取紧邻的更大者），无则 null */
+  /** 选集列表中当前集的下一集（episode 大于当前集的最小者），无则 null */
   const findNextVideo = () => {
     if (!detail) return null;
-    return (
-      [...detail.videos]
-        .sort((a, b) => a.episode - b.episode)
-        .find(item => item.episode > detail.video.episode) ?? null
-    );
+    const current = detail.video.episode;
+    // 线性扫一遍取最小者的下一集：不复制数组、不整体排序（选集最多几十集，
+    // 但 ended/预取都会调用，排序的 O(n log n) 与数组分配没必要）
+    let next: (typeof detail.videos)[number] | null = null;
+    for (const item of detail.videos) {
+      if (item.episode <= current) continue;
+      if (!next || item.episode < next.episode) next = item;
+    }
+    return next;
   };
 
   // 临近结尾（播放器剩 NEAR_END_SECONDS，小于全局 staleTime 30s）预取下一集
@@ -289,6 +322,8 @@ const Anime: React.FC = () => {
   useEffect(() => {
     const timer = setInterval(persistProgress, 10_000);
     return () => clearInterval(timer);
+    // persistProgress 只读 ref 与稳定引用，不需要随渲染重建定时器
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 刷新/关闭/切后台时补存进度：

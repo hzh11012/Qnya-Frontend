@@ -42,8 +42,9 @@ import {
   getPlayDetail,
   getDanmakuList,
   danmakuCreate,
+  type DanmakuData,
   type DanmakuItem,
-  type DanmakuData
+  type PlayDetail
 } from '@/apis/play';
 import type {
   PlaybackSync,
@@ -75,7 +76,7 @@ import { NowPlaying } from './room-panel';
 import { useAuthStore } from '@/store/auth';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { usePlayTheme } from '@/hooks/use-play-theme';
-import { useSettings } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import { cn } from '@/lib/utils';
 import type { ShareInfo } from '@/lib/share';
 
@@ -154,7 +155,7 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
   // 放映室与播放页同一套主题设置（PlayHeader 里的「播放页主题」，浅色/深色/跟随平台）
   usePlayTheme();
   // 自动连播开关与播放页共用（控制栏的连播图标改的就是它）
-  const { autoNext } = useSettings();
+  const autoNext = useSetting('autoNext');
 
   // 单例 socket：用惰性初始化拿，渲染期不再触发副作用（严格模式下也不会重复建连）
   const [socket] = useState(getWatchRoomSocket);
@@ -165,6 +166,14 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
   const [messageStore] = useState(createMessageStore);
   const playerRef = useRef<PlayerHandle>(null);
   const applyingRef = useRef(false);
+  /**
+   * 同步回放抑制窗口的定时器：短时间连续两次 apply 时前一次的定时器必须清掉，
+   * 否则第一个窗口到期就把抑制提前解除，第二次 seek/play 触发的本地事件会被
+   * 当成用户操作再发一遍指令（来回抖动）
+   */
+  const applySettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
   const lastRevisionRef = useRef(-1);
   const leavingRef = useRef(false);
   const joinedRef = useRef(false);
@@ -187,6 +196,10 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
     aliveRef.current = true;
     return () => {
       aliveRef.current = false;
+      if (applySettleTimerRef.current) {
+        clearTimeout(applySettleTimerRef.current);
+        applySettleTimerRef.current = null;
+      }
       if (mountedRoomId === roomId) mountedRoomId = null;
       if (!joinedRef.current || leavingRef.current) return;
       setTimeout(() => {
@@ -250,6 +263,18 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
       : performance.now();
   }, []);
 
+  /** 同步回放抑制窗口（续期式）：窗口内的 play/pause/seek 事件不算用户操作 */
+  const markApplying = useCallback(() => {
+    applyingRef.current = true;
+    if (applySettleTimerRef.current) {
+      clearTimeout(applySettleTimerRef.current);
+    }
+    applySettleTimerRef.current = setTimeout(() => {
+      applySettleTimerRef.current = null;
+      applyingRef.current = false;
+    }, APPLY_SETTLE_MS);
+  }, []);
+
   /**
    * 应用权威播放状态
    *
@@ -274,7 +299,7 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
           )
         : 0;
       const target = Math.max(0, playback.position + elapsed);
-      applyingRef.current = true;
+      markApplying();
 
       // 偏差较小（播放中）时不强制跳转，避免网络抖动导致画面频繁跳动
       const drift = Math.abs(player.getTime() - target);
@@ -288,12 +313,8 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
       }
       if (playback.isPlaying) player.play();
       else player.pause();
-
-      setTimeout(() => {
-        applyingRef.current = false;
-      }, APPLY_SETTLE_MS);
     },
-    [serverTimeToPerf]
+    [markApplying, serverTimeToPerf]
   );
 
   /** 接受一份权威快照：换集时重置定位基准，再交给播放器应用 */
@@ -868,31 +889,31 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
    * 事件，所以这里在换源就绪、以及换集后的几个时间点各补一次，直到真的播起来。
    * 只作用于本地，不再发 Socket 指令（服务端状态本来就对）。
    */
-  const resumeLocalPlayback = useCallback((attempt = 0) => {
-    // 重试递归写成内层函数：回调本身要 useCallback 稳定身份，
-    // 不能在自己的函数体里引用自己（react-compiler 判为「用前声明」）
-    const tryPlay = (retry: number) => {
-      if (!aliveRef.current) return;
-      const playback = playbackRef.current;
-      // 用 ref 比对当前集：调用点常在 setTimeout 里，闭包里的 videoId 是旧值
-      if (!playback?.isPlaying || playback.videoId !== videoIdRef.current) {
-        return;
-      }
-      const player = playerRef.current;
-      if (!player || player.isPlaying()) return;
+  const resumeLocalPlayback = useCallback(
+    (attempt = 0) => {
+      // 重试递归写成内层函数：回调本身要 useCallback 稳定身份，
+      // 不能在自己的函数体里引用自己（react-compiler 判为「用前声明」）
+      const tryPlay = (retry: number) => {
+        if (!aliveRef.current) return;
+        const playback = playbackRef.current;
+        // 用 ref 比对当前集：调用点常在 setTimeout 里，闭包里的 videoId 是旧值
+        if (!playback?.isPlaying || playback.videoId !== videoIdRef.current) {
+          return;
+        }
+        const player = playerRef.current;
+        if (!player || player.isPlaying()) return;
 
-      applyingRef.current = true;
-      player.play();
-      setTimeout(() => {
-        applyingRef.current = false;
-      }, APPLY_SETTLE_MS);
+        markApplying();
+        player.play();
 
-      // 媒体还没就绪时 play() 会失败，隔一会儿再试（最多 4 次）
-      if (retry < 3) setTimeout(() => tryPlay(retry + 1), 800);
-    };
+        // 媒体还没就绪时 play() 会失败，隔一会儿再试（最多 4 次）
+        if (retry < 3) setTimeout(() => tryPlay(retry + 1), 800);
+      };
 
-    tryPlay(attempt);
-  }, []);
+      tryPlay(attempt);
+    },
+    [markApplying]
+  );
 
   const handleSelectVideo = useCallback(
     (vid: string) => {
@@ -910,11 +931,14 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
   /** 当前集的下一集；换集瞬间 playDetail 还是上一集的占位数据，不参与判断 */
   const findNextVideo = useCallback(() => {
     if (!playDetail || playDetail.video.id !== videoId) return null;
-    return (
-      [...playDetail.videos]
-        .sort((a, b) => a.episode - b.episode)
-        .find(item => item.episode > playDetail.video.episode) ?? null
-    );
+    const current = playDetail.video.episode;
+    // 线性扫一遍找「大于当前集的最小 episode」：不复制数组、不整体排序
+    let next: PlayDetail['videos'][number] | null = null;
+    for (const item of playDetail.videos) {
+      if (item.episode <= current) continue;
+      if (!next || item.episode < next.episode) next = item;
+    }
+    return next;
   }, [playDetail, videoId]);
 
   /** 临近结尾预取下一集详情与弹幕，换集时不至于黑屏等接口 */
@@ -1112,7 +1136,9 @@ const RoomView: React.FC<{ roomId: string }> = ({ roomId }) => {
                 <div className='flex items-center gap-2 rounded-full border border-white/10 bg-black/70 px-3.5 py-1.5 text-xs text-white backdrop-blur'>
                   <span className='size-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse' />
                   网络中断，正在重连
-                  <span className='text-white/45'>房间保留 30 秒</span>
+                  <span className='text-white/45'>
+                    {isOwner ? '房间保留 3 分钟' : '房间保留 30 秒'}
+                  </span>
                 </div>
               </div>
             )}

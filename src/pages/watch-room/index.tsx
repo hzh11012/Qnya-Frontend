@@ -61,9 +61,11 @@ const WatchRoomLobby: React.FC = () => {
       refetchInterval: 15_000
     });
 
-  const sentinelRef = useInfiniteScroll(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchMore();
-  }, isFetchingNextPage);
+  // fetchMore 自带防重入，哨兵只需在无下一页 / 翻页进行中时暂停观察
+  const sentinelRef = useInfiniteScroll(
+    fetchMore,
+    !hasNextPage || isFetchingNextPage
+  );
 
   return (
     <div className='my-4 flex flex-1 flex-col md:my-8'>

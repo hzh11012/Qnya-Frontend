@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { applyTheme, useTheme } from '@/components/custom/theme-context';
-import { useSettings } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 
 /**
  * 播放页 / 放映室的独立主题（settings.playTheme，与平台主题分开）。
@@ -10,7 +10,7 @@ import { useSettings } from '@/lib/settings';
  * （跟随系统时 OS 切换深浅色）会让 effect 重跑，覆写不被全局逻辑冲掉。
  */
 export const usePlayTheme = () => {
-  const { playTheme } = useSettings();
+  const playTheme = useSetting('playTheme');
   const { resolvedTheme } = useTheme();
 
   useLayoutEffect(() => {

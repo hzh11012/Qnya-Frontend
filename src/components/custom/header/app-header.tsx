@@ -53,7 +53,9 @@ const AppHeader: React.FC<React.ComponentProps<typeof Header>> = ({
     (isFetching || keyword.trim() !== debouncedKeyword.trim());
 
   const handleSubmit = (value: string) => {
-    navigate(`search?keyword=${encodeURIComponent(value)}`);
+    // 必须写绝对路径：在 /topic/:id 这类多段路由下，相对路径 'search?...'
+    // 会解析成 /topic/search?keyword=...，落到 404
+    navigate(`/search?keyword=${encodeURIComponent(value)}`);
   };
 
   const handleChange = (value: string) => {

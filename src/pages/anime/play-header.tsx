@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import IconButton from '@/components/custom/icon-button';
 import IconMenu from '@/components/custom/icon-menu';
-import { useSettings, updateSettings } from '@/lib/settings';
+import { updateSettings, useSetting } from '@/lib/settings';
 import { useNavPosition } from '@/lib/nav-position';
 import { copyShareText, type ShareInfo } from '@/lib/share';
 import { toast } from 'sonner';
@@ -32,7 +32,7 @@ const PLAY_THEME_OPTIONS = [
 
 /** 播放页主题切换菜单：与平台主题独立（浅色/深色/跟随平台） */
 const PlayThemeMenu: React.FC = () => {
-  const { playTheme } = useSettings();
+  const playTheme = useSetting('playTheme');
   const ActiveIcon =
     playTheme === 'light' ? Sun : playTheme === 'dark' ? Moon : Monitor;
 

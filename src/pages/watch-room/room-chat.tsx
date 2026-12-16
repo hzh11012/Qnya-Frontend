@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageCircle, SendHorizonal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -95,6 +95,53 @@ const SystemRow = memo<{ content: string }>(({ content }) => (
 ));
 SystemRow.displayName = 'SystemRow';
 
+/**
+ * 输入区：草稿状态只留在输入框自己身上。
+ * 以前 content 放在 RoomChat 里，每敲一个字都会重渲整份消息列表（几十上百条 ChatRow + 连发判定）
+ */
+const ChatComposer = memo<{
+  disabled?: boolean;
+  onSend: (content: string) => void;
+}>(({ disabled, onSend }) => {
+  const [content, setContent] = useState('');
+
+  const handleSend = () => {
+    const text = content.trim();
+    if (!text) return;
+    onSend(text);
+    setContent('');
+  };
+
+  return (
+    <div className='flex-none border-t p-3'>
+      <div className='flex items-center gap-1 rounded-sm border border-border bg-input/50 py-1 pr-1 pl-3 transition-colors focus-within:border-ring'>
+        <input
+          value={content}
+          maxLength={200}
+          disabled={disabled}
+          placeholder={disabled ? '仅房间成员可以发言' : '说点什么…'}
+          className='h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed'
+          onChange={event => setContent(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              handleSend();
+            }
+          }}
+        />
+        <Button
+          size='icon'
+          className='size-7 rounded-sm'
+          disabled={disabled || !content.trim()}
+          onClick={handleSend}
+        >
+          <SendHorizonal className='size-3.5' />
+        </Button>
+      </div>
+    </div>
+  );
+});
+ChatComposer.displayName = 'ChatComposer';
+
 /** 聊天 + 系统通知混合消息面板（按时间正序展示） */
 const RoomChat: React.FC<RoomChatProps> = ({
   messages,
@@ -105,9 +152,18 @@ const RoomChat: React.FC<RoomChatProps> = ({
   currentUserId,
   disabled
 }) => {
-  const [content, setContent] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
+
+  // 连发标记只随消息列表变化重算，切 tab 回来 / 其他重渲不重复解析时间
+  const rows = useMemo(
+    () =>
+      messages.map((message, index) => ({
+        message,
+        continued: isContinued(messages[index - 1], message)
+      })),
+    [messages]
+  );
 
   // 新消息到达时，若用户正停留在底部则自动跟随滚动
   useEffect(() => {
@@ -122,13 +178,6 @@ const RoomChat: React.FC<RoomChatProps> = ({
     if (!el) return;
     stickToBottomRef.current =
       el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-  };
-
-  const handleSend = () => {
-    const text = content.trim();
-    if (!text) return;
-    onSend(text);
-    setContent('');
   };
 
   return (
@@ -160,7 +209,7 @@ const RoomChat: React.FC<RoomChatProps> = ({
           </div>
         )}
 
-        {messages.map((message, index) =>
+        {rows.map(({ message, continued }) =>
           message.type === 'system' ? (
             <SystemRow
               key={message.messageId}
@@ -171,37 +220,16 @@ const RoomChat: React.FC<RoomChatProps> = ({
               key={message.messageId}
               message={message}
               mine={message.user?.userId === currentUserId}
-              continued={isContinued(messages[index - 1], message)}
+              continued={continued}
             />
           )
         )}
       </div>
 
-      <div className='flex-none border-t p-3'>
-        <div className='flex items-center gap-1 rounded-sm border border-border bg-input/50 py-1 pr-1 pl-3 transition-colors focus-within:border-ring'>
-          <input
-            value={content}
-            maxLength={200}
-            disabled={disabled}
-            placeholder={disabled ? '仅房间成员可以发言' : '说点什么…'}
-            className='h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed'
-            onChange={event => setContent(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                handleSend();
-              }
-            }}
-          />
-          <Button
-            size='icon'
-            className='size-7 rounded-sm'
-            disabled={disabled || !content.trim()}
-            onClick={handleSend}
-          >
-            <SendHorizonal className='size-3.5' />
-          </Button>
-        </div>
-      </div>
+      <ChatComposer
+        disabled={disabled}
+        onSend={onSend}
+      />
     </div>
   );
 };

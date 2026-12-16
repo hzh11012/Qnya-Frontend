@@ -132,6 +132,11 @@ const staticRoutes: RouteObject[] = [
             lazy: createLazyComponent(() => import('@/pages/bangumi/index'))
           },
           {
+            path: 'cards',
+            // 卡包：登录即可进（游客能看到页面，但按钮不渲染）
+            lazy: createLazyComponent(() => import('@/pages/cards/index'))
+          },
+          {
             path: 'mine',
             // 个人中心仅需登录（游客角色可看/改资料，追番/历史区块按角色隐藏）
             lazy: createLazyComponent(() => import('@/pages/mine/index'))

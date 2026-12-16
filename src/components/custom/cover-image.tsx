@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import FailAvatar from '@/components/custom/fail-avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSettings } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import { useAuthStore } from '@/store/auth';
 
 interface CoverImageProps {
@@ -31,7 +31,16 @@ const CoverImage: React.FC<CoverImageProps> = ({
 }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const { blurAdultCover } = useSettings();
+  // 只订阅打码开关：改倍速等其他设置时，满屏封面图不必跟着重渲
+  const blurAdultCover = useSetting('blurAdultCover');
+  // src 变了（轮播/放映室切集/列表复用同一实例）要把上一条图的失败与加载态清零，
+  // 否则上一张失败后这里会一直显示兜底图，或上一次的 loaded 让新图跳过骨架直接亮
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    setFailed(false);
+    setLoaded(false);
+  }
   // 只有高级会员/管理员看得到里番，其他人开了这个开关也没有可糊的内容
   const role = useAuthStore(state => state.user?.role);
   // 登录态还没初始化时按「有权限」处理：宁可先糊着，也不要首页先亮一下
@@ -58,6 +67,10 @@ const CoverImage: React.FC<CoverImageProps> = ({
         draggable={false}
         onError={() => setFailed(true)}
         onLoad={() => setLoaded(true)}
+        /* 给消费方一个可挂样式的钩子：卡片页的档位滤镜（.qcard-x .qcard-cover）
+         * 特异性比 Tailwind 的 blur-xl 工具类高，会把模糊盖掉；cards.css 靠这个
+         * 属性用更高特异性把隐私模式的模糊补回来 */
+        data-blurred={blurred || undefined}
         className={cn(
           'absolute inset-0 size-full object-cover transition-opacity duration-200',
           loaded ? 'opacity-100' : 'opacity-0',

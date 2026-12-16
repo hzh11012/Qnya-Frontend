@@ -43,11 +43,27 @@ const incrementPlayCount = (videoId: string) => {
   return request.post(`/api/client/play/${videoId}/views`);
 };
 
+/**
+ * 进度上报的返回体
+ *
+ * 后端在这里顺带做观看掉落判定：`drop` 非空表示这次心跳掉了一个包；
+ * `progress` 是掉落进度（距下一次判定还差多少秒）。
+ */
+export type PlayHistoryResult = ApiResult<
+  '/api/client/play/{videoId}/history',
+  'post'
+>;
+
 const saveHistory = (
   videoId: string,
   time: ApiBody<'/api/client/play/{videoId}/history', 'post'>['time']
 ) => {
-  return request.post(`/api/client/play/${videoId}/history`, { time });
+  return request.post<PlayHistoryResult>(
+    `/api/client/play/${videoId}/history`,
+    {
+      time
+    }
+  );
 };
 
 const toggleCollection = (videoId: string) => {

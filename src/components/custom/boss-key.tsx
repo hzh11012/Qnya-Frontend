@@ -10,7 +10,7 @@ import {
   Underline,
   Undo2
 } from 'lucide-react';
-import { useSettings } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import { comboFromEvent } from '@/lib/keyboard';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
@@ -102,7 +102,7 @@ const DisguisePage = () => {
 
 /** 老板键：按下固定组合键时在「伪装页」与正常页面间切换，激活时暂停全部视频并替换标题/favicon */
 const BossKey = () => {
-  const { bossKey } = useSettings();
+  const bossKey = useSetting('bossKey');
   const [active, setActive] = useState(false);
   const prevTitleRef = useRef('');
   const prevFaviconRef = useRef<string | null>(null);

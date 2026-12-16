@@ -8,8 +8,8 @@ interface Paged<T> {
 }
 
 interface UsePagedListOptions<T> {
-  /** react-query 缓存键 */
-  queryKey: unknown[];
+  /** react-query 缓存键（允许 as const 的只读元组） */
+  queryKey: readonly unknown[];
   /** 请求某一页数据 */
   fetchPage: (page: number) => Promise<Paged<T>>;
   /** 是否启用请求 */

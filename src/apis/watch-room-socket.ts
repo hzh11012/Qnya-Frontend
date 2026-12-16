@@ -121,6 +121,11 @@ export const closeWatchRoomSocket = () => {
 
 /**
  * 带超时的 ACK 调用：客户端不能仅凭发送成功认为服务端已完成操作
+ *
+ * 超时有两个来源，必须归到同一个错误码：
+ * - 兜底定时器（回调始终没回来，如 socket 断线缓冲未发）
+ * - socket.io 的 `.timeout()` 到期回调 `Error('operation has timed out')`
+ * 只认外层定时器的话，两者会赛跑出 TIMEOUT / NETWORK 两种不同提示。
  */
 export const emitAck = <T>(
   socket: Socket,
@@ -129,26 +134,38 @@ export const emitAck = <T>(
   timeoutMs = 8000
 ): Promise<Ack<T>> =>
   new Promise(resolve => {
-    const timer = setTimeout(() => {
-      resolve({
-        success: false,
-        data: null as T,
-        error: { code: 'TIMEOUT', message: '操作超时，请检查网络' }
-      });
-    }, timeoutMs);
+    let settled = false;
+    const timeoutAck = (): Ack<T> => ({
+      success: false,
+      data: null as T,
+      error: { code: 'TIMEOUT', message: '操作超时，请检查网络' }
+    });
+    const finish = (ack: Ack<T>) => {
+      if (settled) return;
+      settled = true;
+      resolve(ack);
+    };
+
+    const timer = setTimeout(() => finish(timeoutAck()), timeoutMs);
 
     socket
       .timeout(timeoutMs)
       .emit(event, payload, (err: unknown, result: Ack<T>) => {
         clearTimeout(timer);
         if (err) {
-          resolve({
-            success: false,
-            data: null as T,
-            error: { code: 'NETWORK', message: '网络异常，请稍后重试' }
-          });
+          const timedOut =
+            err instanceof Error && err.message === 'operation has timed out';
+          finish(
+            timedOut
+              ? timeoutAck()
+              : {
+                  success: false,
+                  data: null as T,
+                  error: { code: 'NETWORK', message: '网络异常，请稍后重试' }
+                }
+          );
           return;
         }
-        resolve(result);
+        finish(result);
       });
   });

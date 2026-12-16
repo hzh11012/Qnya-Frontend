@@ -54,12 +54,13 @@ class AxiosRequest {
         return data;
       },
       error => {
-        const config = error.config as RequestConfig;
+        const config = (error.config ?? {}) as RequestConfig;
         let errorMessage: string;
 
         if (error.response) {
           const { status: httpStatus, data } = error.response;
-          errorMessage = data.message || '请求失败';
+          // 网关错误页/空响应体时 data 不一定是 JSON，message 可能不存在
+          errorMessage = data?.message || '请求失败';
 
           // 当状态码为401时，跳转登录页
           if (httpStatus === 401) {

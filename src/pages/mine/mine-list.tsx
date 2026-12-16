@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { CircleXIcon, EllipsisVertical, Trash2 } from 'lucide-react';
+import { EllipsisVertical, Trash2 } from 'lucide-react';
 import Exception from '@/components/custom/exception';
 import {
   DropdownMenu,
@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { AnimeCard, AnimeCardSkeleton } from '@/components/custom/anime-card';
 import { ANIME_GRID, ANIME_GRID_HORIZONTAL } from '@/lib/layout';
-import { Input } from '@/components/ui/input';
+import ListSearch from '@/components/custom/list-search';
 import FormDialog from '@/components/custom/form-dialog';
 import {
   clearMyHistories,
@@ -37,13 +37,8 @@ const HISTORY_GRID_CLASS = ANIME_GRID_HORIZONTAL;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** 按观看时间归入时间区块：今天 / 昨天 / 近一周 / 一周前（now 由调用方传入快照，避免渲染期取当前时间） */
-const historySectionOf = (watchedAt: Date | string, now: Date) => {
-  const startOfToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  ).getTime();
+/** 按观看时间归入时间区块：今天 / 昨天 / 近一周 / 一周前（今天 0 点由调用方按快照算一次） */
+const historySectionOf = (watchedAt: Date | string, startOfToday: number) => {
   const t = new Date(watchedAt).getTime();
   if (t >= startOfToday) return '今天';
   if (t >= startOfToday - DAY_MS) return '昨天';
@@ -55,9 +50,15 @@ const HISTORY_SECTION_ORDER = ['今天', '昨天', '近一周', '一周前'] as 
 
 /** 把已加载的列表按时间区块分组（保持原排序；同区块内连续，不会出现重复标题） */
 const groupHistories = (list: MineHistoryItem[], now: Date) => {
+  // 今天 0 点只算一次：逐条重算会为每条记录多造一个 Date
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  ).getTime();
   const groups = new Map<string, MineHistoryItem[]>();
   for (const item of list) {
-    const label = historySectionOf(item.watchedAt, now);
+    const label = historySectionOf(item.watchedAt, startOfToday);
     const bucket = groups.get(label);
     if (bucket) bucket.push(item);
     else groups.set(label, [item]);
@@ -132,48 +133,19 @@ const CollectionCard: React.FC<{ item: MineCollectionItem }> = ({ item }) => {
   );
 };
 
-/** 历史搜索框：样式与顶部搜索框一致，无联想面板、不记搜索历史；回车才搜索。宽度由父级控制 */
+/** 历史搜索框：共用列表搜索框（样式与顶部搜索框一致，回车才搜索） */
 export const MineHistorySearch: React.FC<{
   value: string;
   onChange: (value: string) => void;
   onSearch: (keyword: string) => void;
-}> = ({ value, onChange, onSearch }) => {
-  const inputRef = React.useRef<HTMLInputElement>(null);
-
-  return (
-    <div className='relative w-full'>
-      <Input
-        ref={inputRef}
-        className={
-          'h-9 bg-input border-transparent pr-7 pl-2.5 md:px-4 ' +
-          'hover:bg-border focus-visible:bg-transparent!'
-        }
-        placeholder='搜索你的历史记录'
-        value={value}
-        maxLength={50}
-        onChange={e => onChange(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            onSearch(value);
-          }
-        }}
-      />
-      {/* 清空按钮（与顶部搜索框一致） */}
-      {value && (
-        <CircleXIcon
-          className='absolute inset-e-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-foreground/40 transition-[color] duration-200 hover:text-muted-foreground'
-          size={14}
-          aria-label='清空输入'
-          onClick={() => {
-            onSearch('');
-            inputRef.current?.focus();
-          }}
-        />
-      )}
-    </div>
-  );
-};
+}> = ({ value, onChange, onSearch }) => (
+  <ListSearch
+    value={value}
+    onChange={onChange}
+    onSearch={onSearch}
+    placeholder='搜索你的历史记录'
+  />
+);
 
 /** 历史记录：按时间区块分组的横向 banner 卡网格（仍无限滚动），keyword 由外部传入 */
 export const MineHistory: React.FC<{ keyword: string }> = ({ keyword }) => {
@@ -198,6 +170,9 @@ export const MineHistory: React.FC<{ keyword: string }> = ({ keyword }) => {
     !hasNextPage || isFetchingNextPage
   );
 
+  // 分组只在列表变化时重算：翻页加载态/父级重渲不重新分桶
+  const sections = useMemo(() => groupHistories(list, now), [list, now]);
+
   if (isPending) {
     return (
       <div className={HISTORY_GRID_CLASS}>
@@ -213,7 +188,6 @@ export const MineHistory: React.FC<{ keyword: string }> = ({ keyword }) => {
 
   if (!list.length) return <Exception type='empty' />;
 
-  const sections = groupHistories(list, now);
   const fetchingMore = isFetchingNextPage;
   const total = data?.pages[0]?.total ?? 0;
 

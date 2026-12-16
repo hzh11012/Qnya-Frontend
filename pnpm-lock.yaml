@@ -44,9 +44,6 @@ importers:
       hls.js:
         specifier: ^1.7.3
         version: 1.7.3
-      immer:
-        specifier: ^11.1.18
-        version: 11.1.18
       input-otp:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -5786,7 +5783,8 @@ snapshots:
 
   ignore@7.0.5: {}
 
-  immer@11.1.18: {}
+  immer@11.1.18:
+    optional: true
 
   import-fresh@3.3.1:
     dependencies:

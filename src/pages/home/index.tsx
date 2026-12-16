@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -82,6 +83,7 @@ const getResponsiveClasses = (
 /** 猜你喜欢：每页条数与网格列数（与热门页同一套梯度） */
 const GUESS_PAGE_SIZE = 20;
 const GUESS_GRID_CLASS = cn(ANIME_GRID, 'justify-items-center');
+const GUESS_QUERY_KEY = ['guess-list'] as const;
 
 /** 猜你喜欢随机种子：每会话生成一次，同一会话内分页顺序稳定，刷新会话换一批 */
 const getGuessSeed = () => {
@@ -94,19 +96,22 @@ const getGuessSeed = () => {
   return seed;
 };
 
+/** 猜你喜欢分页请求：首页预取与列表 hooks 共用同一份 queryKey/queryFn */
+const fetchGuessPage = (page: number) =>
+  getGuessList({
+    page,
+    pageSize: GUESS_PAGE_SIZE,
+    seed: getGuessSeed()
+  });
+
 /** 猜你喜欢：随机推荐列表，无限滚动加载，放在首页最底部 */
 const GuessSection: React.FC = () => {
   const navigate = useNavigate();
 
   const { list, fetchMore, isPending, isFetchingNextPage, hasNextPage } =
     usePagedList({
-      queryKey: ['guess-list'],
-      fetchPage: page =>
-        getGuessList({
-          page,
-          pageSize: GUESS_PAGE_SIZE,
-          seed: getGuessSeed()
-        })
+      queryKey: GUESS_QUERY_KEY,
+      fetchPage: fetchGuessPage
     });
 
   const sentinelRef = useInfiniteScroll(
@@ -227,12 +232,23 @@ const HomeSkeleton: React.FC = () => (
 const Index = () => {
   const navigate = useNavigate();
   useDocumentTitle(null);
+  const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ['home'],
     queryFn: getHome,
     // 覆盖全局 staleTime：播放页保存进度/追番后返回需拉取最新数据
     staleTime: 0
   });
+
+  // 猜你喜欢挂在首页数据之后才渲染：进页就先并行预取第一页，
+  // 否则要等首页请求回来才开始拉猜你喜欢（串行瀑布）
+  useEffect(() => {
+    void queryClient.prefetchInfiniteQuery({
+      queryKey: GUESS_QUERY_KEY,
+      queryFn: ({ pageParam }) => fetchGuessPage(pageParam),
+      initialPageParam: 1
+    });
+  }, [queryClient]);
 
   const handleAnimeClick = (videoId: string | null, time?: number | null) => {
     if (videoId)

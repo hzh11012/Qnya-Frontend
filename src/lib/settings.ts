@@ -91,6 +91,13 @@ const getSnapshot = () => snapshot;
 /** 响应式读取设置：设置页改动实时反映到消费方（播放器/播放页） */
 export const useSettings = () => useSyncExternalStore(subscribe, getSnapshot);
 
+/**
+ * 只订阅单个设置项（返回值必须是原始值，快照比较按 Object.is）：
+ * 例如播放器改倍速时，满屏的封面图只关心 blurAdultCover，不该跟着重渲
+ */
+export const useSetting = <K extends keyof Settings>(key: K): Settings[K] =>
+  useSyncExternalStore(subscribe, () => snapshot[key]);
+
 /** 同步读取当前设置（非 hook，供播放器等一次性初始化场景） */
 export const getSettings = getSnapshot;
 

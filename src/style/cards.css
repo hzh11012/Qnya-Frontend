@@ -1,0 +1,857 @@
+/* ============ 卡包缩略图（2D 平铺，与番剧列表卡同一网格节奏） ============ */
+.pack-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 104 / 150;
+  user-select: none;
+}
+
+.pack-thumb-inner {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.38));
+}
+
+/* 悬停放大照抄 AnimeCard 的封面（md 以上才动，触屏不抖） */
+@media (min-width: 768px) {
+  .pack-thumb {
+    transition: scale 0.2s ease;
+  }
+
+  .pack-thumb:hover {
+    scale: 1.05;
+  }
+}
+
+.pack-thumb canvas {
+  border-radius: 4% / 3%;
+}
+
+/* 库存角标：包面右上角已有「1张」，这里放左上，两个数字不打架 */
+.pack-count {
+  position: absolute;
+  left: 4%;
+  top: 3.5%;
+  display: inline-flex;
+  align-items: center;
+  height: 1.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: rgb(12 12 20 / 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 4px 10px rgb(0 0 0 / 0.35);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+/* ============ 开包舞台 ============ */
+.pack-stage {
+  position: relative;
+  /* 画布比包面本身宽（包面比约 0.69），左右多出来的这圈是给旋转用的：
+     透视会把转过来的边角放大，没有余量就会被画布切掉 */
+  aspect-ratio: 0.86;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.45));
+}
+
+.pack-stage-fallback {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============ 卡片 ============ */
+
+/* 高光横向位置：整张卡只有这一个「姿态变量」在动。
+ * 130% = 光带藏在卡片左侧外（休息态，看不出来），往 0% 走光带就扫过卡面。
+ * 注册成 percentage 才能让 transition / keyframes 平滑插值（否则是阶跃跳变）。 */
+@property --mx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 40%;
+}
+
+.qcard {
+  position: relative;
+  aspect-ratio: 0.72;
+  perspective: 900px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* 档位主题色：五个档位只改这四个变量，装帧结构（边框/徽章/铭牌压条）共用 */
+  --tier: #8d97a6;
+  --tier-2: #e6ecf5;
+  --tier-ink: #12161d;
+  --tier-glow: rgb(150 165 185 / 0.2);
+  --mx: 40%;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+/* 倾斜层：单独一层，不和 .qcard-inner 的翻面 transform 抢同一行。
+ * 翻面是 rotateY(180deg)，若把倾斜叠在它后面，镜像空间里的轴会反，
+ * 鼠标往左反而往右倒。分开两层就永远作用在「正面朝上」的卡上。 */
+.qcard-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 跟手时立刻跟，离开时才慢慢回位（参考稿也是这个手感）。
+ * 同时要停掉 sway：动画的 transform 优先级高于变量驱动的那条，不停就一直被盖。 */
+.qcard.is-tilting .qcard-tilt {
+  animation: none;
+  transition: transform 0.08s linear;
+}
+
+.qcard-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.qcard.is-revealed .qcard-inner {
+  transform: rotateY(180deg);
+}
+
+.qcard-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 5% / 3.6%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--card);
+}
+
+/* 卡框就画在这一层的**渐变边框**上，不再单独挂一个带 border 的元素。
+ *
+ * 做法是标准的「双层背景」：
+ *   上层 = 卡纸色，clip 到 padding-box（正好被照片整块盖住，看不见）；
+ *   下层 = var(--rim)，clip 到 border-box，于是只在 2px 的边框环里露出来。
+ * border 本身是 transparent，颜色全由下层给，圆角跟着 border-radius 走。
+ * 不用 border-image：它不认圆角，会把卡的四角切成直角。
+ *
+ * 子元素（照片窗、光泽层、角标）绝对定位都以 padding-box 为基准，
+ * inset: 0 天然落在框内缘，所以不会盖住这道框——这也是为什么
+ * 满版照片 + 单框能同时成立。
+ *
+ * 全档统一 2px：粗细不再是档位语言（之前 UR 3px 看着比别家粗就是这条），
+ * 档位靠框的颜色（灰/蓝/紫/金/彩虹）+ 外发光 + 箔面区分。 */
+.qcard-front {
+  transform: rotateY(180deg);
+  /* 框厚只在这里定义一次：子元素（照片窗/光泽层）都按 padding-box 定位，
+   * 以后要调框粗细（或分档给粗细）只改这一个数。 */
+  --rim-w: 2px;
+  border: var(--rim-w) solid transparent;
+  /* 只画框这一层，**不要**再加一块 `padding-box` 的不透明底板：
+   * 圆角处 `background-clip: padding-box` 是按**外**半径裁的，
+   * 底板会漫进边框环、把每个角啃掉一小段，看起来就是「框内侧又有一道暗弧」。
+   * 卡内本来就被照片整块盖住，没有底板也看不见框色；
+   * 未获得的卡由 .qcard-locked-fill 自己铺底板（见那段）。 */
+  background: var(--rim, linear-gradient(150deg, #a3acba, #6f7887)) border-box;
+  /* 外发光挂在这一层，因为 .qcard-face 自己是 overflow: hidden——
+   * 子元素（哪怕是绝对定位的空层）画到卡外的部分会被裁掉，
+   * 之前那圈 1px 黑毫就是这样被裁进彩虹内侧，缩成一道暗弧。
+   * 元素**自身**的 box-shadow 不受自己的 overflow 影响，所以放这里才出得去。 */
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 14px var(--tier-glow);
+}
+
+/* 照片窗 = 满版：照片直接顶到外框内缘。
+ *
+ * 以前这里 inset 3.6% 5%（＝一圈 5% 卡宽的卡纸边），本意是「卡纸压着照片窗」，
+ * 但和 2px 档位外框并排就变成两道边：外面一道细的、里面一道宽的
+ * （SSR 金卡纸、UR 彩虹卡纸时那道宽边尤其抢眼，看着像卡里又套了个卡）。
+ * 用户两次点掉它，这里就不留纸边了——卡只有一道框，框里就是画面。
+ *
+ * 环状阴影（0 0 0 1px 暗线 + inset 白毫）也一并删掉：满版后它们会正好
+ * 压在照片边缘，读起来还是「第二道边」。
+ * 选择器要带 .qcard-front：CoverImage 自己的 `relative` 在 utilities 层，
+ * 单类名压不过它，照片窗会退回成「按图片比例撑开的块」，下半张卡露白。 */
+.qcard-front .qcard-window {
+  position: absolute;
+  inset: 0;
+  /* 圆角要跟**边框内缘**对齐：border-radius 的内缘半径 = 外半径 − 边框宽，
+   * 写成 inherit 会让照片的角比框内缘更圆，四角各留一像素缝隙
+   * （缝隙里露出的是 .qcard-front 的底板，看着就像又一道暗边）。 */
+  border-radius: calc(5% - var(--rim-w, 2px)) / calc(3.6% - var(--rim-w, 2px));
+  overflow: hidden;
+}
+
+/* 卡背 */
+.qcard-back {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in oklab, var(--primary) 32%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(155deg, #17181d, #0b0c10 60%, #14151a);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.qcard-back-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgb(255 255 255 / 0.055) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.055) 0 1px,
+      transparent 1px 9px
+    );
+}
+
+.qcard-back-mark {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.72);
+  text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 60%, transparent);
+}
+
+.qcard-cover {
+  transition: filter 0.4s ease;
+}
+
+.qcard-shade {
+  position: absolute;
+  /* 与照片同框（满版），否则暗角会压不到画面下缘、文字掉出暗角外 */
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.82) 0%,
+    rgb(0 0 0 / 0.28) 26%,
+    transparent 46%
+  );
+}
+
+/* 底部信息：不压底板，直接坐在封面下缘的暗角里——
+ * 底板会把它变成一张「小卡片贴在卡片上」，密排时也显脏。
+ * 照片满版后没有纸边了，四边留白就按「画框内缘 + 一点呼吸」定：
+ * 左右 4% / 下 3.4%（bottom 按 1.389 折算，物理厚度与左右一致）。 */
+.qcard-info {
+  position: absolute;
+  inset-inline: 4%;
+  bottom: 3.4%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qcard-name {
+  font-size: clamp(11px, 0.86rem, 14px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.qcard-meta {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.72);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+}
+
+/* 卡号：左上角的一行小字，值由 (animeId, 档位) 派生——同一部番的五张卡
+ * 各有各的号（见 card-face.tsx）。不压底板，只靠描边阴影保证在亮封面
+ * 上也读得出来，加底板就又变成「卡上贴了个标签」。
+ * 位置与 NEW 胶囊同一套留白：画框内缘 4% / 3%（top 按 1.389 折算，物理厚度与左右一致）。 */
+.qcard-serial {
+  position: absolute;
+  top: 3%;
+  left: 4%;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--tier-2) 36%, #fff 64%);
+  /* 卡号压在封面上，亮底也读得出来：一圈细描边 + 一层投影，
+   * 比压个半透明底板干净（底板会变成「卡上贴了张标签」） */
+  -webkit-text-stroke: 0.45px rgb(0 0 0 / 0.45);
+  paint-order: stroke fill;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.85),
+    0 0 5px rgb(0 0 0 / 0.5);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.qcard-serial-no {
+  font-size: 0.82em;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+/* 图鉴格子：手机 3 列时卡只有 ~104px，9 位卡号会顶到圆角内缘（被 overflow 切一半）。
+ * 按格子实际宽度收起卡号——用容器查询而不是断点，弹层（128px）与开包舞台不受影响，
+ * 列表自己变宽窄也能照顾到。 */
+.binder-cell {
+  container-type: inline-size;
+}
+
+@container (max-width: 135px) {
+  .binder-cell .qcard-serial {
+    display: none;
+  }
+}
+
+/* NEW 角标与卡号同一套留白（画框内缘 4% / 3%）。 */
+.qcard-new {
+  position: absolute;
+  top: 3%;
+  right: 4%;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #2a1c00;
+  background: linear-gradient(120deg, #ffe9a8, #f5c14b);
+  box-shadow: 0 0 12px rgb(245 193 75 / 0.55);
+}
+
+/* ============ 档位：五个档位只改主题变量，装帧结构共用一套 ============ */
+.qcard-n {
+  /* 框：灰银。--rim 是**框的渐变**，不是卡纸色（卡纸已被照片盖满） */
+  --rim: linear-gradient(150deg, #b6bfcc, #6f7887);
+  --tier: #8d97a6;
+  --tier-2: #e6ecf5;
+  --tier-ink: #12161d;
+  --tier-glow: rgb(150 165 185 / 0.2);
+}
+
+.qcard-r {
+  --rim: linear-gradient(150deg, #86b3ff, #2f62d8);
+  --tier: #3f7dff;
+  --tier-2: #a9cbff;
+  --tier-ink: #fff;
+  --tier-glow: rgb(63 125 255 / 0.42);
+}
+
+.qcard-sr {
+  --rim: linear-gradient(150deg, #d7a6ff, #7b3fd8);
+  --tier: #a45cff;
+  --tier-2: #e3c2ff;
+  --tier-ink: #fff;
+  --tier-glow: rgb(164 92 255 / 0.45);
+}
+
+.qcard-ssr {
+  /* 框：多段金——亮金做高光、深金压边，2px 里也读得出「金属」而不是一块黄 */
+  --rim: linear-gradient(
+    150deg,
+    #fff3c2,
+    #f3cf68 30%,
+    #d99f2a 58%,
+    #a8720e 88%,
+    #f7dc86
+  );
+  --tier: #e9b53c;
+  --tier-2: #ffeeb8;
+  --tier-ink: #2a1c00;
+  --tier-glow: rgb(233 181 60 / 0.55);
+}
+
+.qcard-ur {
+  /* 框：彩虹，和扫光**同角度 115deg**——框的色序与光带同向，
+   * 扫过去时像同一张箔在变色，而不是「彩虹边 + 白光」两个系统。
+   * 用过 conic（绕卡一圈七色）：单看是彩虹，但四个角各一个色，
+   * 远看像机箱 RGB 灯条，和封面撞得厉害。linear 只有一条轴向，
+   * 左上暖、右下冷，更像箔。 */
+  --rim: linear-gradient(
+    115deg,
+    #ff4f9c,
+    #ffa53a 14%,
+    #ffe23a 28%,
+    #3fd9a0 44%,
+    #3f9bff 60%,
+    #a855f7 76%,
+    #ff4f9c
+  );
+  --tier: #ff5fb0;
+  --tier-2: #93e6ff;
+  --tier-ink: #2a0716;
+  --tier-glow: rgb(255 120 200 / 0.6);
+}
+
+/* 封面处理：越往上越「干净、饱和」，N 一眼看上去就是普通卡 */
+.qcard-n .qcard-cover {
+  filter: saturate(0.58) contrast(0.94) blur(0.4px);
+  opacity: 0.9;
+}
+
+.qcard-r .qcard-cover {
+  filter: contrast(1.04) saturate(1.04);
+}
+
+.qcard-sr .qcard-cover {
+  filter: contrast(1.06) saturate(1.08);
+}
+
+.qcard-ur .qcard-cover,
+.qcard-ssr .qcard-cover {
+  filter: contrast(1.1) saturate(1.1);
+}
+
+/* 隐私模式（里番卡）：CoverImage 在 img 上挂 data-blurred。
+ * 上面的档位滤镜 `.qcard-<tier> .qcard-cover`（特异性 0,2,0）会压过
+ * Tailwind 的 `blur-xl` 工具类，所以隐私模式开关开着、卡面也完全不糊。
+ * 这里用 0,3,0 把整条 filter 接管成模糊，档位色调保留一档饱和度即可；
+ * 缩放沿用 CoverImage 的 scale-110，避免模糊后边缘发虚。 */
+.qcard .qcard-cover[data-blurred] {
+  filter: blur(20px) saturate(0.9);
+}
+
+/* 高罕只加辉光，不加粗——粗细不再是档位语言（见 .qcard-front 注释） */
+/* 高罕只加辉光，不加粗——粗细不再当档位语言（见 .qcard-front 注释） */
+.qcard-ssr .qcard-front {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 16px rgb(233 181 60 / 0.34);
+}
+
+/* UR 的辉光换成「粉 + 冷蓝」两层：彩虹框的近处偏暖、远处偏冷，
+ * 和 conic 框的色序接得上，不会出现「框是彩虹、光还是粉」的断层。 */
+.qcard-ur .qcard-front {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 14px rgb(255 120 200 / 0.34),
+    0 0 26px rgb(120 200 255 / 0.2);
+}
+
+/* ---- 卡面光泽：一条窄斜光，位置只由 --mx 决定 ----
+ * 参考稿的做法是「光不走、卡走」：光带固定在一张 280% 宽的画面上，只改
+ * background-position。于是它永远贴着卡片的倾角扫，而不是自己匀速跑一趟——
+ * 后者看着像塑料膜在动，跟卡没关系。
+ *
+ * 带宽与强度（本轮重调）：
+ * - 太窄：窗口只有背景图的 11%（≈31% 卡宽），扫过去像一道白色刀口。
+ *   现在放到 32%（≈90% 卡宽），前后各留 4~6 个百分点的羽化，
+ *   读起来是「一大片光从卡上淌过去」而不是一条细缝。
+ * - 太亮：白核 0.28 在小面积时还算「反光」，摊到 90% 卡宽就变成一张白膜，
+ *   压过封面。峰压到 0.135，再乘档位 opacity（≈.3）实际只有 0.04 量级——
+ *   看得见在动，但看不出「有一层东西盖着」。
+ * 普卡（N/R）干脆不反光。 */
+.qcard-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+      112deg,
+      transparent 30%,
+      rgb(0 0 0 / 0.04) 35%,
+      rgb(255 255 255 / 0.03) 39%,
+      rgb(255 255 255 / 0.07) 42.5%,
+      rgb(255 255 255 / 0.1) 45.5%,
+      rgb(255 255 255 / 0.06) 49%,
+      rgb(255 255 255 / 0.02) 53%,
+      transparent 62%
+    )
+    no-repeat;
+  background-size: 280% 100%;
+  background-position: var(--mx) 0;
+}
+
+/* 普卡没有光效：信息量全在封面和纸色上，反光反而像塑料膜 */
+.qcard-n .qcard-foil,
+.qcard-r .qcard-foil {
+  display: none;
+}
+
+/* 白光只是「反光」，三档之间不该有强弱差：真正区分档位的是彩箔的色相与宽度 */
+.qcard-sr .qcard-foil,
+.qcard-ssr .qcard-foil,
+.qcard-ur .qcard-foil {
+  opacity: 0.26;
+}
+
+/* 装饰箔（SR 紫 / SSR 金 / UR 彩虹）：和光带共用 --mx 与同一角度。
+ * 关键在于遮罩——彩色只在反光的位置出现，糊满整张卡就成了一层彩色玻璃。
+ * 这是箔和膜的区别：箔是被照到才亮，膜是一直有色。
+ *
+ * 混合用 color，不是 screen 也不是 normal：
+ * - screen 在亮封面上等于没有（亮 + 彩 ≈ 白），光带只剩白；
+ * - normal 会把整条带糊成一块半透明色布；
+ * - color 用彩箔的色相替换底色、保留底色的明暗，抬眼看是「镀了层会反光的膜」。
+ *
+ * 遮罩默认跟着白光走（34%~58%，≈67% 卡宽）。三档的差别在下面的
+ * mask-image 各自覆写：档位越高，箔越宽（SR 48% → SSR 64% → UR 87% 卡宽），
+ * 配合各自色相，「紫的一窄条 / 金的一大片 / 彩虹的整面」一眼分得开。 */
+.qcard-holo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background-repeat: no-repeat;
+  background-size: 280% 100%;
+  background-position: var(--mx) 0;
+  -webkit-mask-image: linear-gradient(
+    112deg,
+    transparent 34%,
+    #000 38%,
+    #000 52%,
+    transparent 58%
+  );
+  mask-image: linear-gradient(
+    112deg,
+    transparent 34%,
+    #000 38%,
+    #000 52%,
+    transparent 58%
+  );
+  -webkit-mask-size: 280% 100%;
+  mask-size: 280% 100%;
+  -webkit-mask-position: var(--mx) 0;
+  mask-position: var(--mx) 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* SR 起才有彩色箔。
+ * 渐变必须写成 **循环**（repeating）：窗口里只露背景图的一小段，
+ * 一条 0→100% 的长渐变在窗口里只有一两个色相，看上去还是「一条淡光」。
+ * 循环周期压到 12~15%，窗口里就同时有 3~4 个色相，扫过去时颜色还在流动。 */
+
+/* SR：紫罗兰 → 紫红。色相锁在紫/品红区间，和 SSR 的金、UR 的彩虹不撞。 */
+.qcard-sr .qcard-holo {
+  opacity: 0.24;
+  background-image: repeating-linear-gradient(
+    112deg,
+    #7c5cff 0%,
+    #b06bff 4%,
+    #e879f9 8%,
+    #7c5cff 12%
+  );
+  -webkit-mask-image: linear-gradient(
+    112deg,
+    transparent 38%,
+    #000 41%,
+    #000 50%,
+    transparent 55%
+  );
+  mask-image: linear-gradient(
+    112deg,
+    transparent 38%,
+    #000 41%,
+    #000 50%,
+    transparent 55%
+  );
+}
+
+/* SSR：金。深金压边、亮金做核，才有「拍平的金属箔」而不是一块黄。 */
+.qcard-ssr .qcard-holo {
+  opacity: 0.28;
+  background-image: repeating-linear-gradient(
+    112deg,
+    #ff9b1f 0%,
+    #ffd166 4%,
+    #fff3c4 7%,
+    #e08a10 11%,
+    #ff9b1f 14%
+  );
+  -webkit-mask-image: linear-gradient(
+    112deg,
+    transparent 35%,
+    #000 38.5%,
+    #000 52%,
+    transparent 58%
+  );
+  mask-image: linear-gradient(
+    112deg,
+    transparent 35%,
+    #000 38.5%,
+    #000 52%,
+    transparent 58%
+  );
+}
+
+/* UR：全彩虹，而且是最宽的一片——档位越高箔面越大，这是 rarity 的读法。 */
+.qcard-ur .qcard-holo {
+  opacity: 0.32;
+  background-image: repeating-linear-gradient(
+    112deg,
+    #ff4f9c 0%,
+    #ffa53a 2.4%,
+    #ffe23a 4.8%,
+    #3fd9a0 7.2%,
+    #3f9bff 9.6%,
+    #a855f7 12%,
+    #ff4f9c 14.4%
+  );
+  -webkit-mask-image: linear-gradient(
+    112deg,
+    transparent 31%,
+    #000 35%,
+    #000 55%,
+    transparent 62%
+  );
+  mask-image: linear-gradient(
+    112deg,
+    transparent 31%,
+    #000 35%,
+    #000 55%,
+    transparent 62%
+  );
+}
+
+/* ---- 自动扫光 ----
+ * 以前 --mx 只在指针移动时被改写，鼠标不上去卡就是死板一张。
+ * 现在 SR 及以上自己来回扫：动画直接驱动 --mx（继承给 foil 与 holo），
+ * 两层永远同相位，所以「白光 + 彩箔」是同一条反光。
+ * 6.4s 一个往返、ease-in-out：两端慢、中段快，像卡被光扫过而不是屏保。
+ * 每张卡的相位由卡号派生（--shimmer-delay），列表里 24 张不会齐刷刷闪。 */
+@keyframes qcard-shimmer {
+  0% {
+    --mx: 14%;
+  }
+  50% {
+    --mx: 86%;
+  }
+  100% {
+    --mx: 14%;
+  }
+}
+
+.qcard-sr,
+.qcard-ssr,
+.qcard-ur {
+  animation: qcard-shimmer 6.4s ease-in-out infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+}
+
+/* 跟手时交回鼠标：动画里的声明优先于 inline style，不停就一直被动画盖住 */
+.qcard.is-tilting {
+  animation: none;
+}
+
+/* 未获得 */
+/* 未获得：框照样是渐变框，底板交给下面的 .qcard-locked-fill 铺
+ * （不要写回 .qcard-front 的 padding-box 层，理由见上面那段注释）。 */
+.qcard.is-locked .qcard-front {
+  background: var(--rim, linear-gradient(150deg, #a3acba, #6f7887)) border-box;
+}
+
+.qcard-locked-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(5% - var(--rim-w, 2px)) / calc(3.6% - var(--rim-w, 2px));
+  /* 石墨底板：不透明，正好把框色挡在卡内 */
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      rgb(255 255 255 / 0.06),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #1b1d22, #131418);
+}
+
+.qcard-locked-mark {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: rgb(255 255 255 / 0.22);
+}
+
+/* 待机摆动：卡在慢慢晃，光跟着晃——参考稿的 sway 就是同时驱动
+ * transform 和 --mx 这一对，光带和倾角永远同步，才会读成「同一张卡在反光」。
+ * 只有开包舞台里的大卡启用：列表里几十张一起晃会吵。 */
+@keyframes qcard-sway {
+  /* 首帧就要带倾角：0% 和 100% 若都写 0deg，前段就是「0 插到 0」，
+   * 整段数学上静止——卡会出现三四秒完全不动，才等到第一个折返点。 */
+  0% {
+    transform: rotateX(0.4deg) rotateY(-6deg);
+    --mx: 24%;
+  }
+  34% {
+    transform: rotateX(1.8deg) rotateY(5deg);
+    --mx: 62%;
+  }
+  68% {
+    transform: rotateX(-1.4deg) rotateY(-4deg);
+    --mx: 38%;
+  }
+  100% {
+    transform: rotateX(0.4deg) rotateY(-6deg);
+    --mx: 24%;
+  }
+}
+
+.pack-canvas {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * 撕口的辉光：一片按档位色的横向椭圆，压在撕口线上，screen 混合。
+ * 尺寸/位置由 pack-stage 每帧按 WebGL 的投影算出来（它得跟着旋转和撕开进度走），
+ * 这里只管长什么样。z-index 在画布之上，所以包口外面也有溢出。
+ */
+.pack-mouth {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  height: 40px;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    var(--pack-glow2, #eef2ff) 0%,
+    var(--pack-glow, #a9b6d8) 38%,
+    transparent 100%
+  );
+  filter: blur(9px);
+  mix-blend-mode: screen;
+  will-change: left, top, width, opacity;
+}
+
+/* ============ 开包舞台布局 ============ */
+.open-stage {
+  animation: open-stage-in 0.24s ease-out both;
+}
+
+.open-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.6rem, 2.2vw, 1.8rem);
+  width: 100%;
+  max-width: 58rem;
+}
+
+.open-cards .qcard {
+  width: clamp(8.5rem, 21vw, 15rem);
+  flex: none;
+  animation: open-card-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 一包一张卡是定死的规则（后端 CARD_PACK_CARD_COUNT），
+   舞台里永远只有一张，不做扇形三连：放大居中，视觉落点更明确 */
+.open-cards .qcard:only-child {
+  width: clamp(12rem, 32vw, 21rem);
+  animation-delay: 0.04s;
+}
+
+/* 移动端：视觉上与卡包等大。卡包舞台高 76vh、包面约占画布高 62.3%
+   （≈47.3vh），卡片宽高比 0.72 → 宽 = 0.72 × 47.3vh ≈ 34vh；
+   再用 74vw 兜底避免极矮横屏时超宽 */
+@media (max-width: 640px) {
+  .open-cards .qcard:only-child {
+    width: min(74vw, 34vh);
+  }
+}
+
+/* 大卡待机时自己慢慢晃，光带跟着走（参考稿的 sway）。
+ * 不设 delay：入场动画 0.5s 结束后正好接上，卡一出现就是歪着在晃的。 */
+.open-cards .qcard .qcard-tilt {
+  animation: qcard-sway 9s ease-in-out infinite;
+}
+
+/* 万一以后出现多卡的包，仍按扇形摆，避免堆成一摞 */
+.open-cards .qcard:nth-child(2) {
+  transform: translateY(-6px);
+  animation-delay: 0.1s;
+  z-index: 1;
+}
+
+.open-cards .qcard:nth-child(3) {
+  transform: rotate(4deg) translateY(6px);
+  animation-delay: 0.18s;
+}
+
+.open-flash {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(255 231 170 / 0.55),
+    rgb(255 170 80 / 0.16) 34%,
+    transparent 62%
+  );
+  animation: open-flash 0.62s ease-out both;
+}
+
+@keyframes open-stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes open-card-in {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes open-flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qcard-sr,
+  .qcard-ssr,
+  .qcard-ur,
+  .qcard-tilt,
+  .open-cards .qcard .qcard-tilt,
+  .open-flash,
+  .open-cards .qcard {
+    animation: none !important;
+    transition: none !important;
+  }
+}

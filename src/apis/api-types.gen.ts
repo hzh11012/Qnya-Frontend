@@ -481,6 +481,751 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/admin/cards/defs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+          pageSize?: number;
+          keyword?: string;
+          layer?: 'season' | 'year' | 'tag' | 'craft';
+          enabled?: 'true' | 'false';
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  layer: 'season' | 'year' | 'tag' | 'craft';
+                  layerWeight: number;
+                  /** @enum {string} */
+                  weightMode: 'sqrt' | 'equal';
+                  filter: {
+                    /** @enum {string} */
+                    type?:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                    /** Format: uuid */
+                    tagId?: string;
+                    year?: 'all' | number;
+                    /** @enum {string} */
+                    month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                  };
+                  resolvedFilter: {
+                    /** @enum {string} */
+                    type?:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                    /** Format: uuid */
+                    tagId?: string;
+                    year?: 'all' | number;
+                    /** @enum {string} */
+                    month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                  };
+                  title: string;
+                  subtitle: string;
+                  themeHue: number;
+                  pattern: string;
+                  tierWeights: {
+                    N: number;
+                    R: number;
+                    SR: number;
+                    SSR: number;
+                    UR: number;
+                  };
+                  /** @enum {string} */
+                  maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  minPool: number;
+                  enabled: boolean;
+                  poolSize: number;
+                  eligible: boolean;
+                  packCount: number;
+                  createdAt: string;
+                  updatedAt: string;
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            layer: 'season' | 'year' | 'tag' | 'craft';
+            layerWeight: number;
+            /** @enum {string} */
+            weightMode: 'sqrt' | 'equal';
+            filter: {
+              /** @enum {string} */
+              type?: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+              /** Format: uuid */
+              tagId?: string;
+              year?: 'all' | number;
+              /** @enum {string} */
+              month?: 'all' | 'january' | 'april' | 'july' | 'october';
+            };
+            title: string;
+            subtitle: string;
+            themeHue: number;
+            pattern: string;
+            tierWeights: {
+              /** @default 0 */
+              N?: number;
+              /** @default 0 */
+              R?: number;
+              /** @default 0 */
+              SR?: number;
+              /** @default 0 */
+              SSR?: number;
+              /** @default 0 */
+              UR?: number;
+            };
+            /** @enum {string} */
+            maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+            minPool: number;
+            enabled: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                layer: 'season' | 'year' | 'tag' | 'craft';
+                layerWeight: number;
+                /** @enum {string} */
+                weightMode: 'sqrt' | 'equal';
+                filter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                resolvedFilter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                title: string;
+                subtitle: string;
+                themeHue: number;
+                pattern: string;
+                tierWeights: {
+                  N: number;
+                  R: number;
+                  SR: number;
+                  SSR: number;
+                  UR: number;
+                };
+                /** @enum {string} */
+                maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                minPool: number;
+                enabled: boolean;
+                poolSize: number;
+                eligible: boolean;
+                packCount: number;
+                createdAt: string;
+                updatedAt: string;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/defs/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            layer: 'season' | 'year' | 'tag' | 'craft';
+            filter: {
+              /** @enum {string} */
+              type?: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+              /** Format: uuid */
+              tagId?: string;
+              year?: 'all' | number;
+              /** @enum {string} */
+              month?: 'all' | 'january' | 'april' | 'july' | 'october';
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                resolvedFilter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                total: number;
+                items: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  cover: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  year: number;
+                  /** @enum {string} */
+                  month: 'january' | 'april' | 'july' | 'october';
+                  seasonName: string | null;
+                }[];
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/defs/{id}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                resolvedFilter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                total: number;
+                items: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  cover: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  year: number;
+                  /** @enum {string} */
+                  month: 'january' | 'april' | 'july' | 'october';
+                  seasonName: string | null;
+                }[];
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/defs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            layer?: 'season' | 'year' | 'tag' | 'craft';
+            layerWeight?: number;
+            /** @enum {string} */
+            weightMode?: 'sqrt' | 'equal';
+            filter?: {
+              /** @enum {string} */
+              type?: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+              /** Format: uuid */
+              tagId?: string;
+              year?: 'all' | number;
+              /** @enum {string} */
+              month?: 'all' | 'january' | 'april' | 'july' | 'october';
+            };
+            title?: string;
+            subtitle?: string;
+            themeHue?: number;
+            pattern?: string;
+            tierWeights?: {
+              /** @default 0 */
+              N?: number;
+              /** @default 0 */
+              R?: number;
+              /** @default 0 */
+              SR?: number;
+              /** @default 0 */
+              SSR?: number;
+              /** @default 0 */
+              UR?: number;
+            };
+            /** @enum {string} */
+            maxTier?: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+            minPool?: number;
+            enabled?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                layer: 'season' | 'year' | 'tag' | 'craft';
+                layerWeight: number;
+                /** @enum {string} */
+                weightMode: 'sqrt' | 'equal';
+                filter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                resolvedFilter: {
+                  /** @enum {string} */
+                  type?:
+                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  /** Format: uuid */
+                  tagId?: string;
+                  year?: 'all' | number;
+                  /** @enum {string} */
+                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                };
+                title: string;
+                subtitle: string;
+                themeHue: number;
+                pattern: string;
+                tierWeights: {
+                  N: number;
+                  R: number;
+                  SR: number;
+                  SSR: number;
+                  UR: number;
+                };
+                /** @enum {string} */
+                maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                minPool: number;
+                enabled: boolean;
+                poolSize: number;
+                eligible: boolean;
+                packCount: number;
+                createdAt: string;
+                updatedAt: string;
+              };
+            };
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/api/admin/cards/packs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+          pageSize?: number;
+          keyword?: string;
+          userId?: string;
+          defId?: string;
+          source?: 'checkin' | 'watch' | 'craft' | 'admin';
+          opened?: 'true' | 'false';
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  id: string;
+                  /** Format: uuid */
+                  userId: string;
+                  userName: string;
+                  email: string;
+                  def: {
+                    /** Format: uuid */
+                    id: string;
+                    title: string;
+                    /** @enum {string} */
+                    layer: 'season' | 'year' | 'tag' | 'craft';
+                  };
+                  /** @enum {string} */
+                  source: 'checkin' | 'watch' | 'craft' | 'admin';
+                  resolvedFilter: {
+                    /** @enum {string} */
+                    type?:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                    /** Format: uuid */
+                    tagId?: string;
+                    year?: 'all' | number;
+                    /** @enum {string} */
+                    month?: 'all' | 'january' | 'april' | 'july' | 'october';
+                  };
+                  acquiredAt: string;
+                  openedAt: string | null;
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/packs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+            };
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                totals: {
+                  defs: number;
+                  enabledDefs: number;
+                  packs: number;
+                  unopened: number;
+                  opened: number;
+                  checkinsToday: number;
+                  packsToday: number;
+                  cardsHeld: number;
+                  dust: number;
+                  dustHolders: number;
+                };
+                sources: {
+                  /** @enum {string} */
+                  source: 'checkin' | 'watch' | 'craft' | 'admin';
+                  packs: number;
+                  opened: number;
+                }[];
+                tiers: {
+                  /** @enum {string} */
+                  tier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  actual: number;
+                  expected: number;
+                }[];
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/admin/cards/grant': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            defId: string;
+            userIds?: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                /** Format: uuid */
+                defId: string;
+                granted: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/admin/collections/': {
     parameters: {
       query?: never;
@@ -4610,6 +5355,631 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/client/cards/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                checkedIn: boolean;
+                streak: number;
+                dust: number;
+                packs: number;
+                cards: number;
+                available: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  layer: 'season' | 'year' | 'tag' | 'craft';
+                  title: string;
+                  subtitle: string;
+                  themeHue: number;
+                  pattern: string;
+                  /** @enum {string} */
+                  maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  cardCount: number;
+                }[];
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/packs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+          pageSize?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  def: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    layer: 'season' | 'year' | 'tag' | 'craft';
+                    title: string;
+                    subtitle: string;
+                    themeHue: number;
+                    pattern: string;
+                    /** @enum {string} */
+                    maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                    cardCount: number;
+                  };
+                  count: number;
+                  oldestAt: string | null;
+                  packIds: string[];
+                }[];
+                total: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/checkin': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                alreadyChecked: boolean;
+                streak: number;
+                pack: {
+                  /** Format: uuid */
+                  packId: string;
+                  def: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    layer: 'season' | 'year' | 'tag' | 'craft';
+                    title: string;
+                    subtitle: string;
+                    themeHue: number;
+                    pattern: string;
+                    /** @enum {string} */
+                    maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                    cardCount: number;
+                  };
+                } | null;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/packs/open': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            packIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                packs: {
+                  /** Format: uuid */
+                  packId: string;
+                  def: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    layer: 'season' | 'year' | 'tag' | 'craft';
+                    title: string;
+                    subtitle: string;
+                    themeHue: number;
+                    pattern: string;
+                    /** @enum {string} */
+                    maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                    cardCount: number;
+                  };
+                  cards: {
+                    /** Format: uuid */
+                    animeId: string;
+                    name: string;
+                    cover: string;
+                    /** @enum {string} */
+                    type:
+                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                    year: number;
+                    seasonName: string | null;
+                    /** @enum {string} */
+                    tier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                    isNew: boolean;
+                    inCollection: boolean;
+                  }[];
+                }[];
+                dust: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/binder': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          page?: number;
+          pageSize?: number;
+          tier?: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+          keyword?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                items: {
+                  /** Format: uuid */
+                  animeId: string;
+                  name: string;
+                  cover: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  year: number;
+                  month: string;
+                  seasonName: string | null;
+                  /** @enum {string} */
+                  tier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  count: number;
+                  lastAt: string | null;
+                }[];
+                total: number;
+                stats: {
+                  anime: number;
+                  animeOwned: number;
+                  tiers: number;
+                  owned: number;
+                  cards: number;
+                  duplicates: number;
+                  fourFull: number;
+                  ur: number;
+                  tierOwned: {
+                    N: number;
+                    R: number;
+                    SR: number;
+                    SSR: number;
+                    UR: number;
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/anime/{animeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          animeId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                anime: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                  cover: string;
+                  banner: string;
+                  description: string;
+                  /** @enum {string} */
+                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
+                  year: number;
+                  month: string;
+                  seasonName: string | null;
+                  avgScore: number;
+                  scoreCount: number;
+                };
+                tiers: {
+                  N: number;
+                  R: number;
+                  SR: number;
+                  SSR: number;
+                  UR: number;
+                };
+                /** Format: uuid */
+                videoId: string | null;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/decompose': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              animeId: string;
+              /** @enum {string} */
+              tier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+              count: number;
+            }[];
+            /** @default false */
+            dryRun?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                gained: number;
+                dust: number;
+                plan: {
+                  /** Format: uuid */
+                  animeId: string;
+                  /** @enum {string} */
+                  tier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  count: number;
+                  max: number;
+                  accepted: number;
+                }[];
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/decompose-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                count: number;
+                gained: number;
+                dust: number;
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/craft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            count: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                dust: number;
+                packs: string[];
+                def: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  layer: 'season' | 'year' | 'tag' | 'craft';
+                  title: string;
+                  subtitle: string;
+                  themeHue: number;
+                  pattern: string;
+                  /** @enum {string} */
+                  maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                  cardCount: number;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/client/cards/watch-progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {number} */
+              code: 200;
+              message: string;
+              data: {
+                seconds: number;
+                checks: number;
+                drops: number;
+                nextAt: number | null;
+              };
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/client/feedback/{animeId}': {
     parameters: {
       query?: never;
@@ -5298,6 +6668,31 @@ export interface paths {
               /** @enum {number} */
               code: 200;
               message: string;
+              data: {
+                drop: {
+                  /** Format: uuid */
+                  packId: string;
+                  def: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    layer: 'season' | 'year' | 'tag' | 'craft';
+                    title: string;
+                    subtitle: string;
+                    themeHue: number;
+                    pattern: string;
+                    /** @enum {string} */
+                    maxTier: 'N' | 'R' | 'SR' | 'SSR' | 'UR';
+                    cardCount: number;
+                  };
+                } | null;
+                progress: {
+                  seconds: number;
+                  checks: number;
+                  drops: number;
+                  nextAt: number | null;
+                };
+              };
             };
           };
         };

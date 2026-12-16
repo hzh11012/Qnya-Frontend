@@ -206,11 +206,6 @@ const WatchRoomCreate: React.FC = () => {
           </Link>
         </Button>
       </div>
-      <p className='mt-1 text-xs text-muted-foreground'>
-        点一部番直接开场，默认从第 1
-        话开始；房间默认公开，进房后可改名或改成私人。
-      </p>
-
       {/* 排序胶囊 + 搜索胶囊：同一行，搜索点开才变成输入框 */}
       <div className='mt-4 md:mt-5'>
         {searchOpen ? (

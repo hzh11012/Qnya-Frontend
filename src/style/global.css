@@ -5,6 +5,16 @@ body,
   overscroll-behavior: none;
 }
 
+/* 可点元素一律小手。
+ * Tailwind v4 的 preflight 删掉了 v3 里的 `button, [role='button'] { cursor: pointer }`，
+ * UA 默认改回箭头，于是所有裸 <button>（卡包格子、关闭图标、筛选 chip…）都看起来不能点。
+ * 需要别的光标（拖拽手柄、禁用态）时用工具类覆盖即可，类选择器的优先级高于这几条。 */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='tab']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
 .keyword {
   font-style: normal;
   line-height: normal;

@@ -4,7 +4,9 @@ import {
   CameraIcon,
   Loader2Icon,
   LogOutIcon,
-  PencilLineIcon
+  PencilLineIcon,
+  ShieldCheckIcon,
+  CrownIcon
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -16,6 +18,8 @@ import { compressAvatar } from '@/lib/avatar';
 import { getMyStats } from '@/apis/mine';
 import { useAuthStore } from '@/store/auth';
 import SettingsEntry from '@/components/custom/sidebar/settings-entry';
+import DownloadEntry from '@/components/custom/sidebar/download-entry';
+import CardsEntry from '@/components/custom/sidebar/cards-entry';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,7 +63,7 @@ const MineStats: React.FC<{ className?: string }> = ({ className }) => {
           key={label}
           className='text-center'
         >
-          <div className='text-base leading-6 text-muted-foreground md:text-lg'>
+          <div className='text-base leading-6 text-muted-foreground tabular-nums md:text-lg'>
             {value ?? '–'}
           </div>
           <div className='text-xs text-muted-foreground'>{label}</div>
@@ -143,6 +147,24 @@ const MineCard: React.FC<MineCardProps> = ({ onEdit }) => {
                 <CameraIcon size={18} />
               )}
             </div>
+            {/* 身份标识叠在头像右下角，不再占用昵称行宽度：管理员盾牌 / 高级会员皇冠 */}
+            {user.role === 'admin' ? (
+              <span
+                title='管理员'
+                aria-label='管理员'
+                className='absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card select-none'
+              >
+                <ShieldCheckIcon className='size-3.5' />
+              </span>
+            ) : user.role === 'premium' ? (
+              <span
+                title='高级会员'
+                aria-label='高级会员'
+                className='absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full bg-amber-500 text-white ring-2 ring-card select-none'
+              >
+                <CrownIcon className='size-3.5' />
+              </span>
+            ) : null}
             <input
               type='file'
               accept='image/*'
@@ -155,22 +177,6 @@ const MineCard: React.FC<MineCardProps> = ({ onEdit }) => {
               <div className='line-clamp-1 break-all text-lg font-bold'>
                 {user.name}
               </div>
-              {user.role === 'admin' && (
-                <span
-                  className='shrink-0 rounded-sm bg-primary px-1.5 py-0.5 text-xs leading-none font-medium text-primary-foreground select-none'
-                  title='管理员'
-                >
-                  管理员
-                </span>
-              )}
-              {user.role === 'premium' && (
-                <span
-                  className='shrink-0 rounded-sm bg-amber-500/10 px-1.5 py-0.5 text-xs leading-none font-medium text-amber-500 select-none'
-                  title='高级会员'
-                >
-                  会员
-                </span>
-              )}
               <PencilLineIcon
                 className='size-5 shrink-0 cursor-pointer text-primary transition-opacity hover:opacity-80'
                 onClick={onEdit}
@@ -184,20 +190,25 @@ const MineCard: React.FC<MineCardProps> = ({ onEdit }) => {
         <div className='flex items-center gap-4'>
           <MineStats className='hidden md:flex' />
           <div className='hidden h-8 w-px bg-border md:block' />
-          {/* 设置入口：仅移动端（桌面端侧栏 footer 已有） */}
+          {/* 下载 / 卡包 / 设置入口：仅移动端 icon（桌面端侧栏 footer 已有同款） */}
+          <DownloadEntry className='md:hidden' />
+          <CardsEntry className='md:hidden' />
           <SettingsEntry className='md:hidden' />
-          <Button
-            variant='link'
-            size='icon'
-            title='退出'
-            className={cn(
-              'text-muted-foreground hover:text-primary',
-              logoutMutation.isPending && 'pointer-events-none opacity-60'
-            )}
-            onClick={() => logoutMutation.mutate()}
-          >
-            <LogOutIcon className='size-5' />
-          </Button>
+          {/* 移动端退出放设置页里，信息条右侧只留桌面端退出 */}
+          <div className='hidden md:flex'>
+            <Button
+              variant='link'
+              size='icon'
+              title='退出'
+              className={cn(
+                'text-muted-foreground hover:text-primary',
+                logoutMutation.isPending && 'pointer-events-none opacity-60'
+              )}
+              onClick={() => logoutMutation.mutate()}
+            >
+              <LogOutIcon className='size-5' />
+            </Button>
+          </div>
         </div>
       </div>
       {/* 移动端：统计独占一行，均分宽度 */}
