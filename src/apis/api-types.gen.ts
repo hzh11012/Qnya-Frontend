@@ -532,16 +532,6 @@ export interface paths {
                     /** @enum {string} */
                     month?: 'all' | 'january' | 'april' | 'july' | 'october';
                   };
-                  resolvedFilter: {
-                    /** @enum {string} */
-                    type?:
-                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                    /** Format: uuid */
-                    tagId?: string;
-                    year?: 'all' | number;
-                    /** @enum {string} */
-                    month?: 'all' | 'january' | 'april' | 'july' | 'october';
-                  };
                   title: string;
                   subtitle: string;
                   themeHue: number;
@@ -560,8 +550,6 @@ export interface paths {
                   poolSize: number;
                   eligible: boolean;
                   packCount: number;
-                  createdAt: string;
-                  updatedAt: string;
                 }[];
                 total: number;
               };
@@ -647,16 +635,6 @@ export interface paths {
                   /** @enum {string} */
                   month?: 'all' | 'january' | 'april' | 'july' | 'october';
                 };
-                resolvedFilter: {
-                  /** @enum {string} */
-                  type?:
-                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                  /** Format: uuid */
-                  tagId?: string;
-                  year?: 'all' | number;
-                  /** @enum {string} */
-                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
-                };
                 title: string;
                 subtitle: string;
                 themeHue: number;
@@ -675,8 +653,6 @@ export interface paths {
                 poolSize: number;
                 eligible: boolean;
                 packCount: number;
-                createdAt: string;
-                updatedAt: string;
               };
             };
           };
@@ -750,12 +726,9 @@ export interface paths {
                   id: string;
                   name: string;
                   cover: string;
-                  /** @enum {string} */
-                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
                   year: number;
                   /** @enum {string} */
                   month: 'january' | 'april' | 'july' | 'october';
-                  seasonName: string | null;
                 }[];
               };
             };
@@ -763,72 +736,6 @@ export interface paths {
         };
       };
     };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/admin/cards/defs/{id}/preview': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': {
-              /** @enum {number} */
-              code: 200;
-              message: string;
-              data: {
-                resolvedFilter: {
-                  /** @enum {string} */
-                  type?:
-                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                  /** Format: uuid */
-                  tagId?: string;
-                  year?: 'all' | number;
-                  /** @enum {string} */
-                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
-                };
-                total: number;
-                items: {
-                  /** Format: uuid */
-                  id: string;
-                  name: string;
-                  cover: string;
-                  /** @enum {string} */
-                  type: 'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                  year: number;
-                  /** @enum {string} */
-                  month: 'january' | 'april' | 'july' | 'october';
-                  seasonName: string | null;
-                }[];
-              };
-            };
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -951,16 +858,6 @@ export interface paths {
                   /** @enum {string} */
                   month?: 'all' | 'january' | 'april' | 'july' | 'october';
                 };
-                resolvedFilter: {
-                  /** @enum {string} */
-                  type?:
-                    'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                  /** Format: uuid */
-                  tagId?: string;
-                  year?: 'all' | number;
-                  /** @enum {string} */
-                  month?: 'all' | 'january' | 'april' | 'july' | 'october';
-                };
                 title: string;
                 subtitle: string;
                 themeHue: number;
@@ -979,8 +876,6 @@ export interface paths {
                 poolSize: number;
                 eligible: boolean;
                 packCount: number;
-                createdAt: string;
-                updatedAt: string;
               };
             };
           };
@@ -1027,8 +922,6 @@ export interface paths {
                 items: {
                   /** Format: uuid */
                   id: string;
-                  /** Format: uuid */
-                  userId: string;
                   userName: string;
                   email: string;
                   def: {
@@ -1040,16 +933,6 @@ export interface paths {
                   };
                   /** @enum {string} */
                   source: 'checkin' | 'watch' | 'craft' | 'admin';
-                  resolvedFilter: {
-                    /** @enum {string} */
-                    type?:
-                      'movie' | 'japanese' | 'american' | 'chinese' | 'adult';
-                    /** Format: uuid */
-                    tagId?: string;
-                    year?: 'all' | number;
-                    /** @enum {string} */
-                    month?: 'all' | 'january' | 'april' | 'july' | 'october';
-                  };
                   acquiredAt: string;
                   openedAt: string | null;
                 }[];
@@ -1195,7 +1078,7 @@ export interface paths {
           'application/json': {
             /** Format: uuid */
             defId: string;
-            userIds?: string[];
+            emails?: string[];
           };
         };
       };
